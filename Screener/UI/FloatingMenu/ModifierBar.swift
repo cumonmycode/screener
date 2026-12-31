@@ -23,9 +23,9 @@ enum ModifierGlow {
 
     static func accessibilityValue(_ level: StickyLevel) -> String {
         switch level {
-        case .off: "Off"
-        case .latched: "Latched for the next key"
-        case .locked: "Locked"
+        case .off: "Выкл."
+        case .latched: "До следующей клавиши"
+        case .locked: "Зафиксировано"
         }
     }
 }
@@ -69,7 +69,7 @@ private struct ModifierKey: View {
         .buttonStyle(.plain)
         .accessibilityLabel(modifier.name)
         .accessibilityValue(ModifierGlow.accessibilityValue(level))
-        .accessibilityHint("Tap to apply to the next key or click. Double-tap quickly to lock.")
+        .accessibilityHint("Нажмите для следующей клавиши или щелчка. Двойное нажатие фиксирует модификатор.")
         .accessibilityAddTraits(level == .off ? [] : .isSelected)
     }
 
@@ -120,8 +120,8 @@ struct ModifierBadges: View {
         let parts = StickyModifier.displayOrder.compactMap { m -> String? in
             switch state[m] {
             case .off: nil
-            case .latched: "\(m.name) latched"
-            case .locked: "\(m.name) locked"
+            case .latched: "\(m.name) до следующего нажатия"
+            case .locked: "\(m.name) зафиксирован"
             }
         }
         return parts.joined(separator: ", ")

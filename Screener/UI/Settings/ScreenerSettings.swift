@@ -9,6 +9,12 @@
 import Foundation
 
 enum ScreenerSettings {
+    static let swipeToScrollKey = "input.swipeToScroll"
+    static let quickKeyboardKey = "input.quickKeyboard"
+    static let autoKeyboardKey = "input.autoKeyboard"
+    static let fitKeyboardKey = "input.fitKeyboard"
+    static let editKeysKey = "input.editKeys"
+
     /// Touch ripples and other on-screen input feedback.
     static let visualFeedbackKey = "feedback.visual"
     static let visualFeedbackDefault = true

@@ -229,6 +229,7 @@ final class RemoteInputView: UIView, UIPointerInteractionDelegate, UIGestureReco
     /// Settings → Input (tap delay, hold-drag delay, scroll direction, …).
     var preferences = InputPreferences() {
         didSet {
+            touchInterpreter.swipeToScroll = preferences.swipeToScroll
             touchInterpreter.tapDelay = preferences.tapDelay.seconds
             touchInterpreter.holdDelay = preferences.holdDelay.seconds
             if preferences.keyboardTester != oldValue.keyboardTester { updateKeyTester() }
@@ -264,6 +265,7 @@ final class RemoteInputView: UIView, UIPointerInteractionDelegate, UIGestureReco
     private(set) lazy var touchInterpreter: TouchInterpreter = {
         let t = TouchInterpreter(schedule: schedule) { [weak self] in self?.perform($0) }
         t.mode = touchMode
+        t.swipeToScroll = preferences.swipeToScroll
         t.tapDelay = preferences.tapDelay.seconds
         t.holdDelay = preferences.holdDelay.seconds
         t.isZoomed = { [weak self] in self?.viewport.value.isZoomed ?? false }
@@ -386,7 +388,7 @@ final class RemoteInputView: UIView, UIPointerInteractionDelegate, UIGestureReco
         keyTesterLabel.backgroundColor = UIColor.black.withAlphaComponent(0.65)
         keyTesterLabel.isUserInteractionEnabled = false
         keyTesterLabel.isHidden = true
-        keyTesterLabel.accessibilityLabel = "Keyboard Tester"
+        keyTesterLabel.accessibilityLabel = "Проверка клавиатуры"
         addSubview(keyTesterLabel)
     }
 
@@ -410,7 +412,10 @@ final class RemoteInputView: UIView, UIPointerInteractionDelegate, UIGestureReco
 
     override func didMoveToWindow() {
         super.didMoveToWindow()
-        if window != nil, !softwareKeyboardVisible { becomeFirstResponder() }
+        if window != nil {
+            if softwareKeyboardVisible { keyboardProxy.becomeFirstResponder() }
+            else { becomeFirstResponder() }
+        }
         updatePointerLock()
         updateGCKeyboard()
     }
@@ -528,7 +533,7 @@ final class RemoteInputView: UIView, UIPointerInteractionDelegate, UIGestureReco
     // MARK: menu shortcut
 
     override var keyCommands: [UIKeyCommand]? {
-        let toggle = UIKeyCommand(title: "Show/Hide Control Menu", action: #selector(toggleControlMenu(_:)),
+        let toggle = UIKeyCommand(title: "Показать или скрыть меню управления", action: #selector(toggleControlMenu(_:)),
                                   input: "m", modifierFlags: [.command, .alternate])
         toggle.wantsPriorityOverSystemBehavior = true
         // Claim chords from iPadOS only while there is a Mac to send them to.
@@ -1480,7 +1485,7 @@ final class RemoteInputView: UIView, UIPointerInteractionDelegate, UIGestureReco
         keyTesterLabel.isHidden = !preferences.keyboardTester
         if !preferences.keyboardTester { keyTesterLog.clear(); keyTesterLabel.text = nil }
         else {
-            keyTesterLabel.text = "Keyboard Tester — press keys"
+            keyTesterLabel.text = "Проверка клавиатуры — нажимайте клавиши"
             layoutKeyTester()
         }
     }
@@ -1586,7 +1591,14 @@ final class RemoteInputView: UIView, UIPointerInteractionDelegate, UIGestureReco
             let commandLike = state.commandLikeActive
             let shiftSticky = state[.shift] != .off
             let mods = holdSticky()
-            for t in Keysyms.typed(ch) {
+            let key: Character
+            if state[.command] != .off, let lower = ch.lowercased().first,
+               let latin = Keysyms.russianShortcut[lower] {
+                key = ch.isUppercase ? Character(latin.uppercased()) : latin
+            } else {
+                key = ch
+            }
+            for t in Keysyms.typed(key) {
                 var ks = t.keysym
                 var shift = t.shift
                 if commandLike, let u = Keysyms.usUnshifted(ks) {

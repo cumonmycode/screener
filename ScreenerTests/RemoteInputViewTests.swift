@@ -239,6 +239,18 @@ final class RemoteInputViewTests: XCTestCase {
         return (view, input, sink, sticky)
     }
 
+    func testRussianShortcutAndPlainCyrillicAreDistinct() async {
+        let (view, input, sink, sticky) = makeSticky()
+        sticky.tap(.command)
+        view.typeText("сс")
+        let got = await events(input, sink)
+        XCTAssertEqual(got, [
+            .key(down: true, keysym: 0xffeb), .key(down: true, keysym: 0x63),
+            .key(down: false, keysym: 0x63), .key(down: false, keysym: 0xffeb),
+            .key(down: true, keysym: 0x441), .key(down: false, keysym: 0x441)
+        ])
+    }
+
     func testSoftKeyboardCharacterWithLatchedCommand() async {
         let (view, input, sink, sticky) = makeSticky()
         sticky.tap(.command)

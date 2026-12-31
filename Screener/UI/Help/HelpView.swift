@@ -18,10 +18,10 @@ struct HelpView: View {
                 privacySection
                 troubleshootingSection
             }
-            .navigationTitle("Help")
+            .navigationTitle("Справка")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) { Button("Готово") { dismiss() } }
             }
         }
         .fullScreenCover(isPresented: $showCoach) {
@@ -31,28 +31,28 @@ struct HelpView: View {
     }
 
     private var setupSection: some View {
-        Section("Set up your Mac") {
-            helpRow("1. Turn on Screen Sharing",
-                    "On the Mac, open **System Settings › General › Sharing** and turn on **Screen Sharing**.")
-            helpRow("2. High Performance",
-                    "On an Apple-silicon Mac, Screener automatically uses Apple's High Performance mode for the "
-                    + "best picture and the lowest delay — there's nothing to turn on.")
-            helpRow("3. Same Wi-Fi",
-                    "Keep the iPad on the same Wi-Fi network as the Mac so it shows up on its own.")
+        Section("Настройка Mac") {
+            helpRow("1. Включите общий экран",
+                    "На Mac откройте **Системные настройки › Основные › Общий доступ** и включите **Общий экран**.")
+            helpRow("2. Высокая производительность",
+                    "На Mac с чипом Apple приложение автоматически использует режим высокой производительности "
+                    + "для лучшего качества изображения и минимальной задержки.")
+            helpRow("3. Одна сеть Wi-Fi",
+                    "Подключите iPad к той же сети Wi-Fi, что и Mac. Компьютер появится автоматически.")
         }
     }
 
     private var gesturesSection: some View {
-        Section("Gestures") {
+        Section("Жесты") {
             VStack(alignment: .leading, spacing: 6) {
-                Text(LocalizedStringKey("Screener turns finger touches into clicks, drags, scrolling and zoom — "
-                     + "in either **Trackpad** or **Touch** mode (Settings › Input). Tap to click; tap with two "
-                     + "fingers to right-click, three to middle-click. Touch and hold with one, two or three "
-                     + "fingers until the **blue**, **red** or **green** ring appears, then drag for a left, "
-                     + "right or middle drag. Swipe three fingers left or right to switch Spaces, up for "
-                     + "Mission Control, down for App Exposé."))
+                Text(LocalizedStringKey("Касания позволяют щёлкать, перетаскивать, прокручивать и менять масштаб. "
+                     + "Выберите **Трекпад** или **Касание** в настройках ввода. Коснитесь одним пальцем для левого щелчка, "
+                     + "двумя — для правого, тремя — для среднего. В режиме «Касание» можно включить прокрутку одним пальцем. "
+                     + "Для перетаскивания удерживайте один, два или три пальца до появления **синего**, "
+                     + "**красного** или **зелёного** кольца. Смахните тремя пальцами вбок для смены рабочего стола, вверх для "
+                     + "Mission Control, вниз для просмотра окон приложения."))
                     .font(.subheadline)
-                Button("Show the Gesture Coach") { showCoach = true }
+                Button("Показать обучение жестам") { showCoach = true }
                     .buttonStyle(.bordered)
                     .padding(.top, 4)
             }
@@ -61,53 +61,53 @@ struct HelpView: View {
     }
 
     private var keyboardSection: some View {
-        Section("Keyboard") {
-            helpRow("Accessory row", "A row of special keys (Esc, Tab, arrows, function keys, …) sits above the "
-                    + "software keyboard whenever it's on screen.")
-            helpRow("Sticky modifiers", "⌘, ⌥, ⌃ and ⇧ in the control menu latch so you can tap them, then a key, "
-                    + "instead of holding two fingers down. Tap twice to lock a modifier until you tap it again.")
-            helpRow("Open the control menu", "Press **⌘⌥M** on a hardware keyboard, or tap the floating button.")
-            helpRow("Shortcuts iPadOS keeps", "A few combinations (like ⌘Space or ⌘Tab) stay with iPadOS and never "
-                    + "reach the Mac; use the control menu's Mac Shortcuts tiles to send them instead.")
+        Section("Клавиатура") {
+            helpRow("Дополнительный ряд клавиш", "Нажмите кнопку клавиатуры внизу экрана или в меню управления. Над клавиатурой доступны Esc, Tab, стрелки "
+                    + "и команды редактирования. Прокрутите ряд вбок, чтобы увидеть остальные кнопки.")
+            helpRow("Фиксация модификаторов", "Нажмите ⌘, ⌥, ⌃ или ⇧ в меню управления, затем нужную клавишу. "
+                    + "Двойное нажатие фиксирует модификатор до следующего касания.")
+            helpRow("Открытие меню управления", "Нажмите **⌘⌥M** на внешней клавиатуре или коснитесь плавающей кнопки.")
+            helpRow("Сочетания клавиш iPadOS", "Некоторые сочетания, например ⌘Пробел и ⌘Tab, обрабатывает сама iPadOS. "
+                    + "Чтобы отправить их на Mac, выберите «Команды Mac» в меню управления.")
         }
     }
 
     private var awaySection: some View {
-        Section("Away from home") {
-            helpRow("Use a VPN", "Screener only finds Macs with Bonjour, which doesn't reach outside your home "
-                    + "network. To connect from elsewhere, install **Tailscale** (or another VPN) on both the Mac "
-                    + "and the iPad, then add the Mac in Screener by its Tailscale IP address or name — Bonjour "
-                    + "discovery won't see it, so add it by hand.")
-            helpRow("Bandwidth", "High Performance mode looks best on a fast, low-latency connection; over a VPN "
-                    + "on cellular or a slow network, expect a softer picture and more delay.")
+        Section("Вне дома") {
+            helpRow("Используйте VPN", "Screener находит компьютеры через Bonjour только в локальной сети. "
+                    + "Для удалённого доступа установите **Tailscale** или другой VPN на Mac "
+                    + "и iPad. Добавьте Mac вручную по его имени или IP-адресу в сети Tailscale. "
+                    + "Поиск Bonjour за пределами локальной сети недоступен.")
+            helpRow("Скорость сети", "Для лучшего качества нужна быстрая сеть с низкой задержкой. При работе через VPN, "
+                    + "мобильную или медленную сеть чёткость может снизиться, а задержка — вырасти.")
         }
     }
 
     private var privacySection: some View {
-        Section("Privacy & security") {
-            helpRow("Passwords", "Saved passwords live in the iPad's Keychain, never in Screener's own storage.")
-            helpRow("Mac identity", "The first successful sign-in to a Mac pins its identity; if it ever presents "
-                    + "a different one, Screener stops before sending your password and asks you to confirm it's "
-                    + "really your Mac.")
-            helpRow("Legacy sign-in", "Older Macs that don't support Screener's normal sign-in need a per-Mac "
-                    + "\"Allow legacy sign-in\" toggle (Edit Mac) before Screener will fall back to it.")
-            helpRow("Clipboard", "Auto Clipboard copies text you copy on either side to the other; items a "
-                    + "password manager marks concealed or transient are never sent automatically, and text from "
-                    + "the Mac stays on this iPad.")
-            helpRow("Nothing leaves your network", "Screener talks directly to your Mac over your own network (or "
-                    + "your own VPN) — there's no server in between.")
+        Section("Конфиденциальность и безопасность") {
+            helpRow("Пароли", "Пароли хранятся только в Связке ключей iPad.")
+            helpRow("Ключ Mac", "При первом успешном входе Screener запоминает ключ Mac. "
+                    + "При смене ключа приложение остановится до отправки пароля и попросит подтвердить, "
+                    + "что это действительно ваш Mac.")
+            helpRow("Устаревший способ входа", "На старых Mac без поддержки обычного входа откройте «Изменить Mac» "
+                    + "и включите «Разрешить устаревший способ входа» для этого компьютера.")
+            helpRow("Буфер обмена", "Общий буфер обмена синхронизирует скопированный текст между устройствами. "
+                    + "Данные, помеченные менеджером паролей как скрытые или временные, автоматически не передаются. "
+                    + "Текст с Mac остаётся на этом iPad.")
+            helpRow("Прямое подключение", "Screener подключается к Mac по вашей сети или VPN "
+                    + "без промежуточного сервера.")
         }
     }
 
     private var troubleshootingSection: some View {
-        Section("Troubleshooting") {
-            helpRow("No Macs appear", "Make sure iPadOS has granted Screener **Local Network** access "
-                    + "(Settings app › Screener) and that Screen Sharing is turned on on the Mac.")
-            helpRow("Connection refused", "Screen Sharing may be off, or the Mac user name or password is wrong — "
-                    + "Screener will ask again if the password doesn't match.")
-            helpRow("Stuck connecting", "A firewall blocking the Mac's screen-sharing port, or blocking the UDP "
-                    + "traffic the video stream uses, will stop a connection from finishing; check your router or "
-                    + "firewall settings if this Mac has worked before.")
+        Section("Устранение неполадок") {
+            helpRow("Компьютеры не найдены", "Разрешите Screener доступ к **локальной сети** в настройках iPadOS "
+                    + "и убедитесь, что на Mac включён общий экран.")
+            helpRow("Отказ в подключении", "Проверьте общий экран на Mac, имя пользователя и пароль. "
+                    + "При неверном пароле Screener запросит его снова.")
+            helpRow("Подключение зависло", "Брандмауэр может блокировать порт общего экрана Mac или трафик UDP "
+                    + "для передачи видео. Если раньше соединение работало, проверьте настройки маршрутизатора "
+                    + "и брандмауэра.")
         }
     }
 

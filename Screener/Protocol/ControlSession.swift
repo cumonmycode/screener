@@ -97,23 +97,23 @@ enum ControlSessionError: Error, Equatable, LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .timeout(let step):
-            return "The Mac stopped responding during \(step)."
+        case .timeout:
+            return "Mac перестал отвечать при подключении."
         case .sessionSelectUnsupported(let user):
             let name = ServerText.sanitize(user, maxLength: 64)
-            let who = name.isEmpty ? "Another user" : "Another user (\(name))"
-            return "\(who) is logged in on this Mac. Screener can't share another user's session yet — " +
-                "log that user out, or connect with their account."
+            let who = name.isEmpty ? "Другой пользователь" : "Другой пользователь (\(name))"
+            return "\(who) уже вошёл на этот Mac. Screener не поддерживает доступ к чужому сеансу. " +
+                "Завершите его сеанс или подключитесь под его учётной записью."
         case .noRekey:
-            return "The Mac didn't enable encryption. This is most often rate limiting — wait 10–15 seconds and retry."
+            return "Mac не включил шифрование. Подождите 10–15 секунд и повторите попытку."
         case .mediaNegotiationFailed:
-            return "The Mac didn't start a High Performance stream."
+            return "Mac не запустил поток в режиме высокой производительности."
         case .midSessionRekey:
-            return "The Mac changed the session's encryption keys, which Screener doesn't support. Reconnect to continue."
+            return "Mac сменил ключи шифрования сеанса. Подключитесь повторно."
         case .closed:
-            return "The connection was closed."
+            return "Соединение закрыто."
         case .alreadyStarted:
-            return "This session was already started."
+            return "Этот сеанс уже запущен."
         }
     }
 }
@@ -978,11 +978,11 @@ actor ControlSession {
         }
     }
 
-    static let legacyAuthRequiredMessage = "This Mac asked for the legacy sign-in method, which can expose your "
-        + "password to others on the network, so Screener didn't send it. If you trust this network, save the Mac "
-        + "and turn on “Allow legacy (less secure) sign-in” in Edit Mac."
-    static let identityChangedMessage = "This Mac's identity changed since you last connected. "
-        + "Screener didn't send your password."
+    static let legacyAuthRequiredMessage = "Mac запросил устаревший способ входа. Другие пользователи сети могут узнать ваш "
+        + "пароль, поэтому Screener не отправил его. Если вы доверяете сети, сохраните Mac "
+        + "и включите «Разрешить устаревший способ входа» в разделе «Изменить Mac»."
+    static let identityChangedMessage = "С последнего подключения ключ Mac изменился. "
+        + "Screener не отправил ваш пароль."
 
     /// A user-readable message for any error `start()` or `failure` can carry.
     static func describe(_ error: Error) -> String {
@@ -992,33 +992,33 @@ actor ControlSession {
         case let e as AuthError:
             switch e {
             case .rejected(let reason):
-                return "The Mac rejected the username or password."
+                return "Mac отклонил имя пользователя или пароль."
                     + (ServerText.labelled(reason).map { " \($0)" } ?? "")
-            case .unsupported, .srpUnavailable: return "The Mac asked for an authentication method Screener doesn't support."
-            case .malformed: return "Authentication failed (unexpected reply from the Mac)."
+            case .unsupported, .srpUnavailable: return "Mac запросил неподдерживаемый способ входа."
+            case .malformed: return "Ошибка входа. Получен неожиданный ответ от Mac."
             case .legacyAuthRequired: return legacyAuthRequiredMessage
             case .serverKeyMismatch: return identityChangedMessage
             case .serverProofMismatch:
-                return "The Mac's identity could not be verified, so Screener disconnected. "
-                    + "Something on the network may be impersonating it."
+                return "Не удалось подтвердить подлинность Mac. Соединение прервано. "
+                    + "Возможно, другое устройство в сети выдаёт себя за этот Mac."
             }
         case let e as RFBHandshakeError:
             switch e {
-            case .unsupportedVersion(let v): return "This isn't a macOS Screen Sharing server (\(v))."
+            case .unsupportedVersion(let v): return "Сервер не поддерживает общий экран macOS (\(v))."
             case .serverRefused(let reason):
-                return "The Mac refused the connection." + (ServerText.labelled(reason).map { " \($0)" } ?? "")
-            case .unsupported: return "The Mac doesn't offer the sign-in method Screener needs. Is High Performance screen sharing enabled?"
-            case .malformedServerInit: return "Unexpected reply from the Mac."
+                return "Mac отклонил подключение." + (ServerText.labelled(reason).map { " \($0)" } ?? "")
+            case .unsupported: return "Mac не предлагает нужный способ входа. Проверьте поддержку режима высокой производительности."
+            case .malformedServerInit: return "Неожиданный ответ от Mac."
             }
         case let e as TransportError:
             switch e {
-            case .timeout: return "The Mac didn't respond."
-            case .closed: return "The Mac closed the connection."
-            case .failed(let why): return "Connection failed: \(why)"
-            case .posix(let e): return "Connection failed: \(String(cString: strerror(e))) (\(e))"
+            case .timeout: return "Mac не ответил."
+            case .closed: return "Mac закрыл соединение."
+            case .failed(let why): return "Ошибка подключения — \(why)"
+            case .posix(let e): return "Ошибка подключения — \(String(cString: strerror(e))) (\(e))"
             }
         case let e as RecordLayerError:
-            return "The encrypted connection failed (\(e)); disconnected."
+            return "Защищённое соединение прервано (\(e))."
         default:
             return error.localizedDescription
         }

@@ -103,6 +103,7 @@ final class HostSettingsOverlayTests: XCTestCase {
 
     func testMenuChangesPersistToTheCurrentHostNotTheDefaults() {
         let d = makeDefaults()
+        d.set(TouchInputMode.trackpad.rawValue, forKey: TouchInputMode.defaultsKey)
         let global = SessionSettings.read(d)
         let h = SavedHost(name: "Studio", host: "1.2.3.4", username: "u")
         let overlay = HostSettingsOverlay(defaults: d)

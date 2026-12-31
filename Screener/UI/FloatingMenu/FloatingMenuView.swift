@@ -202,9 +202,9 @@ struct FloatingMenuView: View {
         .animation(.easeInOut(duration: 0.4), value: idle)
         .onTapGesture { expanded = true }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Control Menu")
+        .accessibilityLabel("Меню управления")
         .accessibilityValue(ModifierBadges.accessibilityText(menu.modifiers.state))
-        .accessibilityHint("Opens modifier keys, special keys, Mac shortcuts and session controls.")
+        .accessibilityHint("Открывает модификаторы, специальные клавиши, команды Mac и управление сеансом.")
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { expanded = true }
     }
@@ -317,7 +317,7 @@ private struct ControlPanel: View {
     private var content: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("Controls").font(.headline)
+                Text("Управление").font(.headline)
                 Spacer()
                 Text("⌥⌘M").font(.caption.monospaced()).foregroundStyle(.secondary)
                     .accessibilityHidden(true)
@@ -330,7 +330,7 @@ private struct ControlPanel: View {
                         .background(Color.primary.opacity(0.08), in: Circle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Close Control Menu")
+                .accessibilityLabel("Закрыть меню управления")
             }
             if let liveStats { QualityBadge(stats: liveStats) }
             // Sections and their tiles: ControlMenuLayout.
@@ -389,8 +389,8 @@ private struct ControlPanel: View {
                 .disabled(!controls.inputAvailable)
                 .accessibilityLabel(action.title)
                 .accessibilityHint(action == .appSwitcher
-                                   ? "Holds Command. Tap again to move to the next app."
-                                   : "Sends \(action.shortcutText) to the Mac.")
+                                   ? "Удерживает Command. Нажмите ещё раз для перехода к следующему приложению."
+                                   : "Отправляет сочетание \(action.shortcutText) на Mac.")
             }
         }
     }
@@ -403,16 +403,16 @@ private struct ControlPanel: View {
     private func tileView(_ t: ControlMenuLayout.Tile) -> some View {
         switch t {
         case .keyboard:
-            tile(keyboardVisible ? "Hide Keyboard" : "Keyboard",
+            tile(keyboardVisible ? "Скрыть клавиатуру" : "Клавиатура",
                  keyboardVisible ? "keyboard.chevron.compact.down" : "keyboard",
                  selected: keyboardVisible) { keyboardTapped() }
                 .disabled(!controls.inputAvailable)
         case .typePassword:
-            tile(passwordArmed ? "Tap to Type" : "Type Password",
+            tile(passwordArmed ? "Ввести" : "Ввести пароль",
                  passwordArmed ? "key.fill" : "key", selected: passwordArmed,
                  hint: menu.canTypePassword
-                    ? "Types the saved password for this Mac, then Return. Asks for a second tap."
-                    : "No password is stored for this session.") {
+                    ? "Вводит сохранённый пароль Mac и нажимает Return. Для подтверждения нажмите ещё раз."
+                    : "Для этого сеанса пароль не сохранён.") {
                 typePasswordTapped()
             }
             .disabled(!controls.inputAvailable || !menu.canTypePassword)
@@ -420,44 +420,44 @@ private struct ControlPanel: View {
             displayMenu
         case .touchMode:
             tile(touchMode.title, touchMode == .trackpad ? "rectangle.and.hand.point.up.left" : "hand.point.up.left",
-                 hint: "Input mode for your fingers. Trackpad: drag to move the pointer, tap to click. "
-                    + "Touch: the pointer goes where you touch. Tap to switch.") {
+                 hint: "В режиме трекпада ведите пальцем для перемещения указателя и касайтесь для щелчка. "
+                    + "В прямом режиме указатель следует за касанием. Нажмите для смены режима.") {
                 touchModeRaw = (touchMode == .trackpad ? TouchInputMode.direct : .trackpad).rawValue
             }
         case .findCursor:
-            tile("Find Cursor", "scope",
-                 hint: "Closes the menu, centres the view on the Mac's pointer and enlarges it briefly. "
-                    + "Shaking the pointer does the same.") {
+            tile("Найти курсор", "scope",
+                 hint: "Закрывает меню, центрирует экран на указателе Mac и ненадолго увеличивает его. "
+                    + "Можно также быстро подвигать указателем из стороны в сторону.") {
                 expanded = false
                 menu.findCursor()
             }
             .disabled(!controls.inputAvailable)
         case .getClipboard:
-            tile(clipboardFlash?.tile == 0 ? clipboardFlash!.text : "Get", "doc.on.clipboard",
-                 label: "Get Clipboard", hint: "Copies the Mac's clipboard text to this device.") {
+            tile(clipboardFlash?.tile == 0 ? clipboardFlash!.text : "Получить", "doc.on.clipboard",
+                 label: "Получить из буфера", hint: "Копирует текст из буфера обмена Mac на это устройство.") {
                 controls.getClipboard?()
-                flashClipboard(0, "Requested")
+                flashClipboard(0, "Запрошено")
             }
             .disabled(controls.getClipboard == nil || !controls.inputAvailable)
         case .sendClipboard:
-            tile(clipboardFlash?.tile == 1 ? clipboardFlash!.text : "Send", "clipboard",
-                 label: "Send Clipboard", hint: "Sends this device's clipboard text to the Mac.") {
-                flashClipboard(1, controls.sendClipboard?() == true ? "Sent" : "No Text")
+            tile(clipboardFlash?.tile == 1 ? clipboardFlash!.text : "Отправить", "clipboard",
+                 label: "Отправить на Mac", hint: "Копирует текст из буфера обмена этого устройства на Mac.") {
+                flashClipboard(1, controls.sendClipboard?() == true ? "Отправлено" : "Нет текста")
             }
             .disabled(controls.sendClipboard == nil || !controls.inputAvailable)
         case .autoClipboard:
-            tile("Auto", clipboardAuto ? "arrow.left.arrow.right.circle.fill" : "arrow.left.arrow.right.circle",
-                 selected: clipboardAuto, label: "Auto Clipboard",
-                 hint: "On: text copied on either side is copied to the other automatically; iOS may ask "
-                    + "to allow pasting. Off: use Get and Send.") {
+            tile("Авто", clipboardAuto ? "arrow.left.arrow.right.circle.fill" : "arrow.left.arrow.right.circle",
+                 selected: clipboardAuto, label: "Общий буфер обмена",
+                 hint: "Автоматически копирует текст между устройствами. iOS может запросить разрешение на вставку. "
+                    + "Когда выключено, используйте «Получить» и «Отправить».") {
                 clipboardModeRaw = (clipboardAuto ? ClipboardSyncMode.manual : .automatic).rawValue
             }
-            .accessibilityValue(clipboardAuto ? "On" : "Off")
+            .accessibilityValue(clipboardAuto ? "Вкл." : "Выкл.")
             .accessibilityAddTraits(.isToggle)
         case .mute:
-            tile("Mute", audioMuted ? "speaker.slash.fill" : "speaker.wave.2", selected: audioMuted,
-                 hint: "Silences the Mac's sound on this device.") { audioMuted.toggle() }
-                .accessibilityValue(audioMuted ? "On" : "Off")
+            tile("Без звука", audioMuted ? "speaker.slash.fill" : "speaker.wave.2", selected: audioMuted,
+                 hint: "Отключает звук Mac на этом устройстве.") { audioMuted.toggle() }
+                .accessibilityValue(audioMuted ? "Вкл." : "Выкл.")
                 .accessibilityAddTraits(.isToggle)
         case .switchMac:
             if let switcher = controls.switchMac {
@@ -466,7 +466,7 @@ private struct ControlPanel: View {
         case .more:
             moreMenu
         case .disconnect:
-            tile("Disconnect", "xmark.circle.fill", destructive: true) { controls.disconnect() }
+            tile("Отключиться", "xmark.circle.fill", destructive: true) { controls.disconnect() }
         }
     }
 
@@ -476,27 +476,27 @@ private struct ControlPanel: View {
             ForEach(ControlMenuLayout.MoreItem.allCases, id: \.self) { item in
                 switch item {
                 case .stats:
-                    Toggle(isOn: $showStats) { Label("Stats", systemImage: "chart.bar") }
+                    Toggle(isOn: $showStats) { Label("Статистика", systemImage: "chart.bar") }
                 case .gestureHelp:
                     if let openCoach = controls.openCoach {
                         Button {
                             expanded = false
                             openCoach()
-                        } label: { Label("Gesture Help", systemImage: "questionmark.circle") }
+                        } label: { Label("Жесты", systemImage: "questionmark.circle") }
                     }
                 case .shareLog:
                     ShareLink(item: RedactedLog(), preview: SharePreview("screener.log")) {
-                        Label("Share Log", systemImage: "doc.text.magnifyingglass")
+                        Label("Поделиться журналом", systemImage: "doc.text.magnifyingglass")
                     }
                 }
             }
         } label: {
-            tileLabel("More", showStats ? "ellipsis.circle.fill" : "ellipsis.circle", selected: false,
+            tileLabel("Ещё", showStats ? "ellipsis.circle.fill" : "ellipsis.circle", selected: false,
                       destructive: false)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("More")
-        .accessibilityHint("Stats, gesture help and sharing the log.")
+        .accessibilityLabel("Ещё")
+        .accessibilityHint("Статистика, справка по жестам и отправка журнала.")
     }
 
     /// The sheet covers the session (and its keyboard proxy): it closes
@@ -524,7 +524,7 @@ private struct ControlPanel: View {
     /// Display mode picker (DisplayMode; SessionView applies the change).
     private var displayMenu: some View {
         Menu {
-            Picker("Display", selection: $displayModeRaw) {
+            Picker("Экран", selection: $displayModeRaw) {
                 ForEach(DisplayMode.allCases) { mode in
                     Text(mode.title).tag(mode.rawValue)
                 }
@@ -534,10 +534,10 @@ private struct ControlPanel: View {
             tileLabel(displayMode.title, "display", selected: false, destructive: false)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Display")
+        .accessibilityLabel("Экран")
         .accessibilityValue(displayMode.title)
-        .accessibilityHint("How large the Mac's desktop is. Fit matches this window; More Space shows more; "
-                           + "Sharper uses fewer, crisper pixels; Match Mac uses the Mac's own resolution.")
+        .accessibilityHint("Размер рабочего стола Mac. Можно вписать его в окно, увеличить рабочую область, "
+                           + "повысить чёткость или использовать разрешение Mac.")
     }
 
     private func typePasswordTapped() {
@@ -580,7 +580,8 @@ struct TileLabel: View {
     var body: some View {
         VStack(spacing: 3) {
             Image(systemName: image).font(.system(size: 17))
-            Text(title).font(.system(size: 10.5, weight: .medium)).lineLimit(1).minimumScaleFactor(0.7)
+            Text(title).font(.system(size: 11, weight: .medium)).lineLimit(2)
+                .multilineTextAlignment(.center).minimumScaleFactor(0.8).padding(.horizontal, 3)
         }
         .foregroundStyle(destructive ? Color.red : (selected ? Color.white : Color.primary))
         .frame(maxWidth: .infinity, minHeight: 52)

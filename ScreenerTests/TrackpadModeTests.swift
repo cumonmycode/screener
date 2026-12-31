@@ -479,7 +479,7 @@ final class HoldGestureTests: XCTestCase {
         XCTAssertEqual(HoldDragDelay.long.seconds, 0.6)
         XCTAssertEqual(HoldDragDelay.default, .normal)
         XCTAssertEqual(HoldDragDelay.default.seconds, TouchInterpreter.Tuning.holdDelay)
-        XCTAssertEqual(HoldDragDelay.allCases.map(\.title), ["Short", "Normal", "Long"])
+        XCTAssertEqual(HoldDragDelay.allCases.map(\.title), ["Короткая", "Обычная", "Долгая"])
         XCTAssertEqual(HoldDragDelay.defaultsKey, "input.holdDelay")
         XCTAssertEqual(TouchInterpreter(perform: { _ in }).holdDelay, 0.45)
     }

@@ -69,7 +69,7 @@ private struct SessionPolish: ViewModifier {
             // ends (HostSettingsOverlay), which is not the user's change.
             .onChange(of: audioMuted) { _, muted in
                 guard model.isSessionActive else { return }
-                toasts.show(muted ? "Muted" : "Unmuted",
+                toasts.show(muted ? "Выключен" : "Включён",
                             systemImage: muted ? "speaker.slash.fill" : "speaker.wave.2.fill", key: "audio",
                             detail: savedDetail)
             }
@@ -127,20 +127,20 @@ private extension SessionPolish {
 
 /// Toast texts.
 enum SessionToasts {
-    static func savedFor(_ name: String) -> String { "Saved for \(name)" }
-    static func autoClipboard(_ on: Bool) -> String { on ? "Auto Clipboard on" : "Auto Clipboard off" }
+    static func savedFor(_ name: String) -> String { "Сохранено для \(name)" }
+    static func autoClipboard(_ on: Bool) -> String { on ? "Общий буфер включён" : "Общий буфер выключен" }
     static func smoothPlayback(_ on: Bool) -> String {
-        on ? "Smooth Playback on (next connection)" : "Smooth Playback off (next connection)"
+        on ? "Плавное видео включится при следующем подключении" : "Плавное видео выключится при следующем подключении"
     }
-    static let sentToMac = "Copied to Mac ↗"
-    static let fromMac = "Clipboard from Mac"
-    static let reconnected = "Reconnected"
-    static let resizing = "Resizing…"
-    static func display(_ mode: DisplayMode) -> String { "Display: \(mode.title)" }
+    static let sentToMac = "Скопировано на Mac ↗"
+    static let fromMac = "Текст получен с Mac"
+    static let reconnected = "Соединение восстановлено"
+    static let resizing = "Изменение размера…"
+    static func display(_ mode: DisplayMode) -> String { "Экран · \(mode.title)" }
     static func touchMode(_ mode: TouchInputMode) -> String {
         switch mode {
-        case .trackpad: "Trackpad mode"
-        case .direct: "Touch mode"
+        case .trackpad: "Режим трекпада"
+        case .direct: "Режим касаний"
         }
     }
 }

@@ -93,7 +93,7 @@ final class KeyboardAccessoryBar: UIInputView {
             case .modifier(let m):
                 b.addAction(UIAction { [weak self] _ in self?.menu?.tapModifier(m) }, for: .touchUpInside)
                 b.accessibilityLabel = m.name
-                b.accessibilityHint = "Tap to apply to the next key. Double-tap quickly to lock."
+                b.accessibilityHint = "Нажмите для следующей клавиши. Двойное нажатие фиксирует модификатор."
             case .key(let k):
                 b.addAction(UIAction { [weak self] _ in self?.keyDown(k) }, for: .touchDown)
                 for e: UIControl.Event in [.touchUpInside, .touchUpOutside, .touchCancel] {
@@ -102,6 +102,18 @@ final class KeyboardAccessoryBar: UIInputView {
             }
             buttons[item] = b
             stack.addArrangedSubview(b)
+        }
+        if UserDefaults.standard.object(forKey: ScreenerSettings.editKeysKey) as? Bool ?? true {
+            for command in EditingCommand.allCases {
+                let button = UIButton(configuration: .gray())
+                button.configuration?.cornerStyle = .medium
+                button.configuration?.image = UIImage(systemName: command.symbol)
+                button.accessibilityLabel = command.title
+                button.addAction(UIAction { [weak self] _ in
+                    self?.menu?.sendChord(command.chord)
+                }, for: .touchUpInside)
+                stack.addArrangedSubview(button)
+            }
         }
         scroll.translatesAutoresizingMaskIntoConstraints = false
         scroll.showsHorizontalScrollIndicator = false
@@ -131,7 +143,7 @@ final class KeyboardAccessoryBar: UIInputView {
     override func layoutSubviews() {
         // Landscape iPhone: keep clear of the sensor housing / corners.
         let safe = safeAreaInsets
-        let layout = Self.rowLayout(width: bounds.width - safe.left - safe.right)
+        let layout = Self.rowLayout(width: bounds.width - safe.left - safe.right, itemCount: stack.arrangedSubviews.count)
         if rowWidth?.constant != layout.rowWidth { rowWidth?.constant = layout.rowWidth }
         let insets = UIEdgeInsets(top: 0, left: safe.left + layout.inset, bottom: 0,
                                   right: safe.right + (layout.scrolls ? Self.sideMargin : 0))

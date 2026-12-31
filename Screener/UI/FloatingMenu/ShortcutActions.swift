@@ -56,15 +56,15 @@ enum ShortcutAction: String, CaseIterable, Identifiable, Sendable {
 
     var title: String {
         switch self {
-        case .appSwitcher: "App Switcher"
+        case .appSwitcher: "Смена приложений"
         case .spotlight: "Spotlight"
         case .missionControl: "Mission Control"
-        case .appExpose: "App Exposé"
-        case .showDesktop: "Show Desktop"
-        case .lockScreen: "Lock Screen"
-        case .forceQuit: "Force Quit"
-        case .screenshot: "Screenshot"
-        case .screenshotToClipboard: "Screenshot to Clipboard"
+        case .appExpose: "Окна приложения"
+        case .showDesktop: "Рабочий стол"
+        case .lockScreen: "Заблокировать"
+        case .forceQuit: "Завершить принудительно"
+        case .screenshot: "Снимок экрана"
+        case .screenshotToClipboard: "Снимок в буфер"
         }
     }
 
@@ -72,7 +72,7 @@ enum ShortcutAction: String, CaseIterable, Identifiable, Sendable {
     var shortcutText: String {
         switch self {
         case .appSwitcher: "⌘⇥"
-        case .spotlight: "⌘Space"
+        case .spotlight: "⌘Пробел"
         case .missionControl: "⌃↑"
         case .appExpose: "⌃↓"
         case .showDesktop: "F11"
@@ -94,6 +94,47 @@ enum ShortcutAction: String, CaseIterable, Identifiable, Sendable {
         case .forceQuit: "xmark.octagon"
         case .screenshot: "camera.viewfinder"
         case .screenshotToClipboard: "doc.on.clipboard"
+        }
+    }
+}
+
+enum EditingCommand: CaseIterable {
+    case undo, redo, selectAll, cut, copy, paste, find
+
+    var chord: KeyChord {
+        let command = StickyModifier.command.keysym!
+        switch self {
+        case .undo: return KeyChord([command], 0x7a)
+        case .redo: return KeyChord([command, Keysyms.shiftL], 0x7a)
+        case .selectAll: return KeyChord([command], 0x61)
+        case .cut: return KeyChord([command], 0x78)
+        case .copy: return KeyChord([command], 0x63)
+        case .paste: return KeyChord([command], 0x76)
+        case .find: return KeyChord([command], 0x66)
+        }
+    }
+
+    var title: String {
+        switch self {
+        case .undo: "Отменить"
+        case .redo: "Повторить"
+        case .selectAll: "Выделить всё"
+        case .cut: "Вырезать"
+        case .copy: "Скопировать"
+        case .paste: "Вставить"
+        case .find: "Найти"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .undo: "arrow.uturn.backward"
+        case .redo: "arrow.uturn.forward"
+        case .selectAll: "character.cursor.ibeam"
+        case .cut: "scissors"
+        case .copy: "doc.on.doc"
+        case .paste: "doc.on.clipboard"
+        case .find: "magnifyingglass"
         }
     }
 }

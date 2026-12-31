@@ -41,9 +41,9 @@ final class ConnectionStageTests: XCTestCase {
         XCTAssertEqual(ConnectionStage.signingIn.stepIndex, 0)
         XCTAssertEqual(ConnectionStage.startingVideo.stepIndex, 2)
         XCTAssertNil(ConnectionStage.live.stepIndex)
-        XCTAssertEqual(ConnectionStage.signingIn.title, "Signing in…")
-        XCTAssertEqual(ConnectionStage.securing.title, "Securing…")
-        XCTAssertEqual(ConnectionStage.startingVideo.title, "Starting video…")
+        XCTAssertEqual(ConnectionStage.signingIn.title, "Вход…")
+        XCTAssertEqual(ConnectionStage.securing.title, "Защита соединения…")
+        XCTAssertEqual(ConnectionStage.startingVideo.title, "Запуск видео…")
     }
 }
 

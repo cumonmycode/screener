@@ -317,7 +317,7 @@ final class SessionCoordinator {
         firstFrameTask?.cancel(); firstFrameTask = nil
     }
 
-    static let noPictureMessage = "Connected, but no picture arrived from the Mac."
+    static let noPictureMessage = "Соединение установлено, но изображение с Mac не поступает."
 
     /// Session `gen` is connected: a picture must follow (see the header).
     private func startFirstFrameDeadline(_ gen: Int, _ media: MediaTransport) {
@@ -537,7 +537,7 @@ final class SessionCoordinator {
         guard isCurrent(gen) else { return }
         guard Self.activeServers.insert(ip).inserted else {
             let shown = ip == host ? host : "\(host) (\(ip))"
-            return await end(gen, .failed("Already connected to \(shown). Disconnect that session first."))
+            return await end(gen, .failed("Уже есть подключение к \(shown). Сначала завершите текущий сеанс."))
         }
         serverAddress = ip
         Log.app.info("connecting to \(private: host) as \(private: ip)")
@@ -669,8 +669,8 @@ final class SessionCoordinator {
                     try? await Task.sleep(for: policy.burstRetrySleep)
                     guard isCurrent(gen) else { return }
                 } else {
-                    let msg = "HP stream never started: \(packets) video packets arrived across \(attempts) fresh "
-                        + "handshakes. On the Mac, toggle Screen Sharing off and on, then reconnect."
+                    let msg = "Видеопоток не запустился. Получено пакетов видео — \(packets), попыток — \(attempts). "
+                        + "Выключите и снова включите общий экран на Mac, затем подключитесь ещё раз."
                     Log.app.error(msg)
                     return await end(gen, .failed(msg))
                 }
@@ -904,8 +904,8 @@ final class SessionCoordinator {
         }
     }
 
-    static let notHEVCMessage = "The Mac sent H.264 video (server chose H.264); Screener needs HEVC. "
-        + "Make sure High Performance mode is available on the Mac (Apple silicon, macOS 14 or later)."
+    static let notHEVCMessage = "Mac отправил видео в формате H.264. Для Screener нужен HEVC. "
+        + "Проверьте поддержку режима высокой производительности (чип Apple, macOS 14 или новее)."
 
     private func videoIsNotHEVC(_ gen: Int) async {
         guard gen == generation else { return }
@@ -949,7 +949,7 @@ final class SessionCoordinator {
 
     // MARK: TCP-only fallback (Task 19)
 
-    static let framebufferBrokenMessage = "The picture stream from the Mac broke. Reconnect to continue."
+    static let framebufferBrokenMessage = "Видеопоток с Mac прерван. Подключитесь заново."
 
     /// DEBUG live testing (ExperimentEnv; Release ignores it):
     /// SCREENER_FORCE_TCP=connect connects without a media offer (the good

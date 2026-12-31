@@ -42,9 +42,9 @@ enum TapClickDelay: String, CaseIterable, Sendable {
 
     var title: String {
         switch self {
-        case .fast: "Fast"
-        case .normal: "Normal"
-        case .relaxed: "Relaxed"
+        case .fast: "Короткая"
+        case .normal: "Обычная"
+        case .relaxed: "Увеличенная"
         }
     }
 }
@@ -62,8 +62,8 @@ enum ScrollDirection: String, CaseIterable, Sendable {
 
     var title: String {
         switch self {
-        case .natural: "Natural"
-        case .reversed: "Reversed"
+        case .natural: "Естественное"
+        case .reversed: "Обратное"
         }
     }
 }
@@ -87,9 +87,9 @@ enum HoldDragDelay: String, CaseIterable, Sendable {
 
     var title: String {
         switch self {
-        case .short: "Short"
-        case .normal: "Normal"
-        case .long: "Long"
+        case .short: "Короткая"
+        case .normal: "Обычная"
+        case .long: "Долгая"
         }
     }
 }
@@ -101,6 +101,7 @@ struct InputPreferences: Equatable, Sendable {
     var tapDelay = TapClickDelay.default
     var scrollDirection = ScrollDirection.default
     var holdDelay = HoldDragDelay.default
+    var swipeToScroll = true
     var keyboardTester = false
     /// Scroll with Apple's precise trackpad events (AppleScroll) rather than
     /// wheel clicks. On unless turned off (e.g. `-preciseScroll NO` at launch).
@@ -122,6 +123,7 @@ struct InputPreferences: Equatable, Sendable {
         if let raw = d.string(forKey: HoldDragDelay.defaultsKey), let v = HoldDragDelay(rawValue: raw) {
             p.holdDelay = v
         }
+        p.swipeToScroll = d.object(forKey: ScreenerSettings.swipeToScrollKey) as? Bool ?? true
         p.keyboardTester = d.bool(forKey: keyboardTesterKey)
         if d.object(forKey: preciseScrollKey) != nil {
             p.preciseScroll = d.bool(forKey: preciseScrollKey)

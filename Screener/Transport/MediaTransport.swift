@@ -121,13 +121,13 @@ enum MediaTransportError: Error, Equatable, LocalizedError {
     case localNetworkBlocked(errno: Int32)
 
     static let localNetworkMessage =
-        "Screener needs Local Network access — check Settings › Privacy & Security › Local Network."
-    static let unreachableMessage = "Can't reach this Mac — check it's awake and on this network."
+        "Разрешите Screener доступ к сети в разделе «Настройки › Конфиденциальность и безопасность › Локальная сеть»."
+    static let unreachableMessage = "Mac недоступен. Убедитесь, что он не спит и подключён к этой сети."
 
     var errorDescription: String? {
         switch self {
-        case .bindFailed(let a, let v, _): return "UDP ports \(a)/\(v) unavailable (another Screen Sharing session?)"
-        case .channelFailed(let why): return "Media connection lost (\(why))"
+        case .bindFailed(let a, let v, _): return "Порты UDP \(a)/\(v) недоступны. Возможно, уже открыт другой сеанс."
+        case .channelFailed(let why): return "Связь с медиапотоком прервана (\(why))"
         // EPERM / EACCES: iOS Local Network privacy denied the sends. Any
         // other errno (EHOSTUNREACH, ENETUNREACH, ETIMEDOUT, ...) means the
         // Mac just isn't reachable right now — a different message (see

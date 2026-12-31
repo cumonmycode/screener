@@ -42,6 +42,6 @@ enum ServerText {
     static func labelled(_ s: String?) -> String? {
         guard let s else { return nil }
         let clean = sanitize(s)
-        return clean.isEmpty ? nil : "Message from the Mac: “\(clean)”"
+        return clean.isEmpty ? nil : "Сообщение от Mac — «\(clean)»"
     }
 }

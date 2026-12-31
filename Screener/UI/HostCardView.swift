@@ -182,7 +182,7 @@ struct ConnectionStageIndicator: View {
         .animation(.easeInOut(duration: 0.25), value: stage)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(stage.title)
-        .accessibilityValue(stage.stepIndex.map { "Step \($0 + 1) of \(ConnectionStage.steps.count)" } ?? "")
+        .accessibilityValue(stage.stepIndex.map { "Шаг \($0 + 1) из \(ConnectionStage.steps.count)" } ?? "")
     }
 
     @ViewBuilder private func bar(_ step: ConnectionStage) -> some View {
@@ -212,23 +212,23 @@ struct HostsEmptyState: View {
         VStack(spacing: 28) {
             illustration
             VStack(spacing: 8) {
-                Text("Connect to Your Mac").font(.title2.bold())
-                Text("Macs with Screen Sharing turned on appear here automatically.")
+                Text("Подключитесь к Mac").font(.title2.bold())
+                Text("Здесь автоматически появятся компьютеры Mac с включённым общим экраном.")
                     .font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.center)
             }
             VStack(alignment: .leading, spacing: 18) {
-                step(1, "On your Mac, open **System Settings › General › Sharing** and turn on **Screen Sharing**.")
-                step(2, "Keep this iPad on the same network as the Mac. It shows up here on its own.")
-                step(3, "Tap the Mac and sign in with your **Mac user name and password**.")
+                step(1, "На Mac откройте **Системные настройки › Основные › Общий доступ** и включите **Общий экран**.")
+                step(2, "Подключите iPad к той же сети, что и Mac. Компьютер появится в списке автоматически.")
+                step(3, "Коснитесь Mac и введите **имя пользователя и пароль от Mac**.")
             }
             .padding(20)
             .frame(maxWidth: 520, alignment: .leading)
             .background(.background.secondary, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
             Button(action: onAdd) {
-                Label("Add a Mac by Address", systemImage: "plus")
+                Label("Добавить Mac по адресу", systemImage: "plus")
             }
             .buttonStyle(.glassProminent)
-            Button("Need Help?") { showHelp = true }
+            Button("Нужна помощь?") { showHelp = true }
                 .buttonStyle(.borderless)
         }
         .padding(24)

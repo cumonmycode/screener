@@ -571,7 +571,7 @@ final class MediaTransportTests: XCTestCase {
         let outcome = await t.burstOutcome()
         XCTAssertEqual(outcome, .failed(.localNetworkBlocked(errno: EPERM)))
         XCTAssertEqual(MediaTransportError.localNetworkBlocked(errno: EPERM).localizedDescription,
-                       "Screener needs Local Network access — check Settings › Privacy & Security › Local Network.")
+                       "Разрешите Screener доступ к сети в разделе «Настройки › Конфиденциальность и безопасность › Локальная сеть».")
         var it = t.failures.makeAsyncIterator()
         let f = await it.next()
         XCTAssertEqual(f, .localNetworkBlocked(errno: EPERM))

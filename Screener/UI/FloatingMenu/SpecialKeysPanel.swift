@@ -26,8 +26,8 @@ struct SpecialKeysPanel: View {
                                     in: RoundedRectangle(cornerRadius: 9, style: .continuous))
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Function keys")
-                .accessibilityValue(showFunctionRow ? "Shown" : "Hidden")
+                .accessibilityLabel("Функциональные клавиши")
+                .accessibilityValue(showFunctionRow ? "Показаны" : "Скрыты")
             }
             if showFunctionRow {
                 Grid(horizontalSpacing: 6, verticalSpacing: 6) {

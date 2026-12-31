@@ -398,7 +398,7 @@ final class InputPreferencesTests: XCTestCase {
         XCTAssertEqual(TapClickDelay.relaxed.seconds, 0.35)
         XCTAssertEqual(TapClickDelay.default, .normal)
         XCTAssertEqual(TapClickDelay.default.seconds, TouchInterpreter.Tuning.tapDragWindow)
-        XCTAssertEqual(TapClickDelay.allCases.map(\.title), ["Fast", "Normal", "Relaxed"])
+        XCTAssertEqual(TapClickDelay.allCases.map(\.title), ["Короткая", "Обычная", "Увеличенная"])
         XCTAssertEqual(TapClickDelay.defaultsKey, "input.tapDelay")
     }
 
@@ -424,6 +424,8 @@ final class InputPreferencesTests: XCTestCase {
         XCTAssertEqual(InputPreferences.load(d).tapDelay, .normal)
         XCTAssertEqual(InputPreferences.load(d).scrollDirection, .natural)
         XCTAssertEqual(InputPreferences.load(d).holdDelay, .normal)
+        d.set(false, forKey: ScreenerSettings.swipeToScrollKey)
+        XCTAssertFalse(InputPreferences.load(d).swipeToScroll)
     }
 
     /// The removed "Long-Press to Right-Click" toggle: a stored value changes nothing.
@@ -470,6 +472,40 @@ final class TapDelayAndHoldTests: XCTestCase {
         t.tapDelay = delay
         t.holdDelay = hold
         return t
+    }
+
+    func testSingleFingerScrollNeverPressesButtonAndEndsOnce() {
+        let t = make()
+        t.mode = .direct
+        t.swipeToScroll = true
+        t.began(1, at: p, time: clock.now)
+        t.moved([1: CGPoint(x: 100, y: 125)], time: at(0.03))
+        t.moved([1: CGPoint(x: 100, y: 155)], time: at(0.03))
+        t.ended(1, at: CGPoint(x: 100, y: 155), time: at(0.2))
+        XCTAssertEqual(actions, [.began, .moveTo(p), .scroll(CGPoint(x: 0, y: 25)),
+                                 .scroll(CGPoint(x: 0, y: 30)), .scrollEnded(velocity: .zero)])
+    }
+
+    func testScrollModeKeepsPencilAndHoldDrag() {
+        for pencil in [true, false] {
+            let t = make()
+            t.mode = .direct
+            t.swipeToScroll = true
+            t.began(1, at: p, time: clock.now, pencil: pencil)
+            t.moved([1: CGPoint(x: 140, y: 100)], time: at(pencil ? 0.05 : 0.55))
+            t.cancel()
+            XCTAssertTrue(actions.contains(.button(L, down: true)))
+            XCTAssertTrue(actions.contains(.button(L, down: false)))
+        }
+    }
+
+    func testRendererLoadsBundledMetalSource() {
+        XCTAssertNotNil(MetalRenderer(store: VideoFrameStore()))
+    }
+
+    func testEditingCommands() {
+        XCTAssertEqual(EditingCommand.allCases.map { $0.chord.key }, [122, 122, 97, 120, 99, 118, 102])
+        XCTAssertEqual(EditingCommand.redo.chord.modifiers, [0xffeb, Keysyms.shiftL])
     }
 
     private func at(_ dt: TimeInterval) -> TimeInterval {

@@ -15,11 +15,11 @@ import Foundation
 
 enum ControlMenuLayout {
     enum Section: String, CaseIterable, Sendable {
-        case keyboard = "Keyboard"
-        case shortcuts = "Mac Shortcuts"
-        case view = "View"
-        case clipboard = "Clipboard"
-        case session = "Session"
+        case keyboard = "Клавиатура"
+        case shortcuts = "Команды Mac"
+        case view = "Вид"
+        case clipboard = "Буфер обмена"
+        case session = "Сеанс"
 
         var title: String { rawValue }
     }

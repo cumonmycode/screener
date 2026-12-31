@@ -17,9 +17,9 @@ enum HostReachability: Equatable, Sendable {
 
     var accessibilityLabel: String {
         switch self {
-        case .online: "On this network"
-        case .offline: "Not found on this network"
-        case .unknown: "Network status unknown"
+        case .online: "В этой сети"
+        case .offline: "Не найден в этой сети"
+        case .unknown: "Статус сети неизвестен"
         }
     }
 

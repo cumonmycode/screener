@@ -48,13 +48,13 @@ enum UserFacingError {
         case other
     }
 
-    static let lostMessage = "The connection to the Mac was lost."
-    static let unreachableMessage = "Screen Sharing isn't on, or this Mac isn't reachable."
-    static let noRouteMessage = "Can't reach this Mac — check it's awake and on this network."
-    static let peerEndedMessage = "The Mac ended the session."
-    static let timeoutMessage = "The Mac didn't respond."
-    static let authRejectedMessage = "Wrong username or password."
-    static let genericMessage = "Couldn't connect to the Mac."
+    static let lostMessage = "Соединение с Mac потеряно."
+    static let unreachableMessage = "Общий экран выключен или Mac недоступен."
+    static let noRouteMessage = "Mac недоступен. Убедитесь, что он не спит и подключён к этой сети."
+    static let peerEndedMessage = "Mac завершил сеанс."
+    static let timeoutMessage = "Mac не ответил."
+    static let authRejectedMessage = "Неверное имя пользователя или пароль."
+    static let genericMessage = "Не удалось подключиться к Mac."
 
     static func kind(ofErrno e: Int32) -> Kind {
         switch e {
@@ -114,7 +114,7 @@ enum UserFacingError {
         switch error {
         case let e as MediaTransportError: return e.localizedDescription
         case let e as IPv4Resolver.Failure: return e.localizedDescription
-        case TransportError.closed: return "The Mac closed the connection."
+        case TransportError.closed: return "Mac закрыл соединение."
         case is TransportError: return genericMessage   // .failed(NWError text), other errnos
         case is CancellationError: return ControlSessionError.closed.localizedDescription
         case is ControlSessionError, is AuthError, is RFBHandshakeError, is RecordLayerError:

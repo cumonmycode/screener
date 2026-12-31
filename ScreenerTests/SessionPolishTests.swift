@@ -21,9 +21,9 @@ final class ToastCenterTests: XCTestCase {
 
     func testShowsAnnouncesAndAutoDismissesAfterDisplayDuration() {
         let c = make()
-        c.show("Muted", key: "audio")
-        XCTAssertEqual(c.current?.text, "Muted")
-        XCTAssertEqual(announced, ["Muted"])
+        c.show("Выключен", key: "audio")
+        XCTAssertEqual(c.current?.text, "Выключен")
+        XCTAssertEqual(announced, ["Выключен"])
         clock.advance(by: ToastCenter.displayDuration - 0.01)
         XCTAssertNotNil(c.current)
         clock.advance(by: 0.02)
@@ -32,41 +32,41 @@ final class ToastCenterTests: XCTestCase {
 
     func testSameKeyOnScreenUpdatesInPlaceAndRestartsTheTimer() {
         let c = make()
-        c.show("Muted", key: "audio")
+        c.show("Выключен", key: "audio")
         clock.advance(by: 1.0)
-        c.show("Unmuted", key: "audio")
-        XCTAssertEqual(c.current?.text, "Unmuted")
+        c.show("Включён", key: "audio")
+        XCTAssertEqual(c.current?.text, "Включён")
         XCTAssertTrue(c.queued.isEmpty)
-        XCTAssertEqual(announced, ["Muted", "Unmuted"])
+        XCTAssertEqual(announced, ["Выключен", "Включён"])
         clock.advance(by: 1.0)                           // 2.0 s total: the restarted timer still runs
-        XCTAssertEqual(c.current?.text, "Unmuted")
+        XCTAssertEqual(c.current?.text, "Включён")
         clock.advance(by: 0.7)
         XCTAssertNil(c.current)
     }
 
     func testDifferentKeysQueueInOrderAfterTheGap() {
         let c = make()
-        c.show("Muted", key: "audio")
-        c.show("Display: Sharper", key: "display")
-        c.show("Touch mode", key: "touchMode")
-        XCTAssertEqual(c.queued.map(\.text), ["Display: Sharper", "Touch mode"])
+        c.show("Выключен", key: "audio")
+        c.show("Экран · Выше чёткость", key: "display")
+        c.show("Режим касаний", key: "touchMode")
+        XCTAssertEqual(c.queued.map(\.text), ["Экран · Выше чёткость", "Режим касаний"])
         clock.advance(by: ToastCenter.displayDuration + 0.01)
         XCTAssertNil(c.current)                          // the gap (exit animation)
         clock.advance(by: ToastCenter.gap)
-        XCTAssertEqual(c.current?.text, "Display: Sharper")
+        XCTAssertEqual(c.current?.text, "Экран · Выше чёткость")
         clock.advance(by: ToastCenter.displayDuration + ToastCenter.gap + 0.01)
-        XCTAssertEqual(c.current?.text, "Touch mode")
-        XCTAssertEqual(announced, ["Muted", "Display: Sharper", "Touch mode"])
+        XCTAssertEqual(c.current?.text, "Режим касаний")
+        XCTAssertEqual(announced, ["Выключен", "Экран · Выше чёткость", "Режим касаний"])
     }
 
     func testQueuedSameKeyIsReplacedWhereItStands() {
         let c = make()
-        c.show("Reconnected", key: "session")
-        c.show("Display: Sharper", key: "display")
-        c.show("Muted", key: "audio")
-        c.show("Display: More Space", key: "display")
-        XCTAssertEqual(c.queued.map(\.text), ["Display: More Space", "Muted"])
-        XCTAssertEqual(announced, ["Reconnected"])       // queued toasts are announced when shown
+        c.show("Соединение восстановлено", key: "session")
+        c.show("Экран · Выше чёткость", key: "display")
+        c.show("Выключен", key: "audio")
+        c.show("Экран · Больше места", key: "display")
+        XCTAssertEqual(c.queued.map(\.text), ["Экран · Больше места", "Выключен"])
+        XCTAssertEqual(announced, ["Соединение восстановлено"])       // queued toasts are announced when shown
     }
 
     func testQueueIsBoundedDroppingTheOldest() {
@@ -79,10 +79,10 @@ final class ToastCenterTests: XCTestCase {
 
     func testDefaultKeyIsTheTextAndRepeatsCoalesce() {
         let c = make()
-        c.show("Copied to Mac ↗")
-        c.show("Copied to Mac ↗")
+        c.show("Скопировано на Mac ↗")
+        c.show("Скопировано на Mac ↗")
         XCTAssertTrue(c.queued.isEmpty)
-        XCTAssertEqual(c.current?.text, "Copied to Mac ↗")
+        XCTAssertEqual(c.current?.text, "Скопировано на Mac ↗")
     }
 
     func testTapDismissesAndTheQueueContinues() {
@@ -111,11 +111,11 @@ final class ToastCenterTests: XCTestCase {
     }
 
     func testToastTexts() {
-        XCTAssertEqual(SessionToasts.display(.sharper), "Display: Sharper")
-        XCTAssertEqual(SessionToasts.touchMode(.trackpad), "Trackpad mode")
-        XCTAssertEqual(SessionToasts.touchMode(.direct), "Touch mode")
-        XCTAssertEqual(SessionToasts.sentToMac, "Copied to Mac ↗")
-        XCTAssertEqual(SessionToasts.fromMac, "Clipboard from Mac")
+        XCTAssertEqual(SessionToasts.display(.sharper), "Экран · Выше чёткость")
+        XCTAssertEqual(SessionToasts.touchMode(.trackpad), "Режим трекпада")
+        XCTAssertEqual(SessionToasts.touchMode(.direct), "Режим касаний")
+        XCTAssertEqual(SessionToasts.sentToMac, "Скопировано на Mac ↗")
+        XCTAssertEqual(SessionToasts.fromMac, "Текст получен с Mac")
     }
 }
 
@@ -209,17 +209,17 @@ final class LiveStatsTests: XCTestCase {
 
     func testBadgeText() {
         let s = sample(fps: 59.6, mbps: 57.8, loss: 0)
-        XCTAssertEqual(QualityBadgeText.text(s, chroma: .yuv444), "HP · 4:4:4 · 60 fps · 58 Mbps")
+        XCTAssertEqual(QualityBadgeText.text(s, chroma: .yuv444), "HP · 4:4:4 · 60 кадр/с · 58 Мбит/с")
         XCTAssertEqual(QualityBadgeText.text(sample(fps: 30, mbps: 4.24, loss: 0), chroma: .yuv420),
-                       "HP · 4:2:0 · 30 fps · 4.2 Mbps")
+                       "HP · 4:2:0 · 30 кадр/с · 4.2 Мбит/с")
         XCTAssertEqual(QualityBadgeText.text(nil, chroma: .yuv444), "HP · 4:4:4")
         XCTAssertEqual(QualityBadgeText.text(nil, chroma: nil), "HP")
-        XCTAssertEqual(QualityBadgeText.mbps(9.96), "10 Mbps")
-        XCTAssertEqual(QualityBadgeText.mbps(0), "0.0 Mbps")
+        XCTAssertEqual(QualityBadgeText.mbps(9.96), "10 Мбит/с")
+        XCTAssertEqual(QualityBadgeText.mbps(0), "0.0 Мбит/с")
         let a11y = QualityBadgeText.accessibilityText(s, chroma: .yuv444)
-        XCTAssertTrue(a11y.hasPrefix("Stream quality good"), a11y)
-        XCTAssertTrue(a11y.contains("60 frames per second"), a11y)
-        XCTAssertTrue(a11y.contains("58 megabits per second"), a11y)
+        XCTAssertTrue(a11y.hasPrefix("Качество потока — хорошее"), a11y)
+        XCTAssertTrue(a11y.contains("60 кадров в секунду"), a11y)
+        XCTAssertTrue(a11y.contains("58 мегабит в секунду"), a11y)
     }
 
     func testChromaFromPixelFormat() {
@@ -247,7 +247,7 @@ final class LiveStatsTests: XCTestCase {
             m.ingest(media: media, video: video, now: Double(i))
         }
         XCTAssertEqual(m.history.count, LiveStatsModel.historySeconds)
-        XCTAssertEqual(m.badgeText, "HP · 4:4:4 · 60 fps · 58 Mbps")
+        XCTAssertEqual(m.badgeText, "HP · 4:4:4 · 60 кадр/с · 58 Мбит/с")
         XCTAssertEqual(m.quality, .good)
         m.reset()
         XCTAssertNil(m.latest)
@@ -334,7 +334,7 @@ final class ModifierGlowTests: XCTestCase {
         XCTAssertGreaterThan(ModifierGlow.radius(.latched), ModifierGlow.radius(.locked))   // soft vs tight
         XCTAssertGreaterThan(ModifierGlow.opacity(.latched), 0)
         XCTAssertGreaterThan(ModifierGlow.opacity(.locked), 0)
-        XCTAssertEqual(ModifierGlow.accessibilityValue(.locked), "Locked")
+        XCTAssertEqual(ModifierGlow.accessibilityValue(.locked), "Зафиксировано")
     }
 
     private func underline(_ b: UIButton) -> NSUnderlineStyle? {
@@ -357,6 +357,6 @@ final class ModifierGlowTests: XCTestCase {
         XCTAssertEqual(menu.modifiers.state[.command], .locked)
         XCTAssertEqual(cmd.layer.shadowRadius, ModifierGlow.radius(.locked))
         XCTAssertEqual(underline(cmd), .single)
-        XCTAssertEqual(cmd.accessibilityValue, "Locked")
+        XCTAssertEqual(cmd.accessibilityValue, "Зафиксировано")
     }
 }

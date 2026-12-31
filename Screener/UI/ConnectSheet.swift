@@ -26,10 +26,10 @@ struct ConnectSheet: View {
         NavigationStack {
             Form {
                 Section("Mac") {
-                    TextField("Name", text: $editor.name, prompt: Text(editor.effectiveName))
+                    TextField("Имя", text: $editor.name, prompt: Text(editor.effectiveName))
                         .textInputAutocapitalization(.words)
                     if let service = editor.discoveredService {
-                        LabeledContent("Address") {
+                        LabeledContent("Адрес") {
                             if editor.trimmedHost.isEmpty {
                                 if connector.isResolving { ProgressView() } else { Text(service.name + " (Bonjour)") }
                             } else {
@@ -37,45 +37,45 @@ struct ConnectSheet: View {
                             }
                         }
                     } else {
-                        TextField("Host or IP address", text: $editor.host)
+                        TextField("Имя компьютера или IP-адрес", text: $editor.host)
                             .textContentType(.URL)
                             .keyboardType(.URL)
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
-                        TextField("Port", text: $editor.port)
+                        TextField("Порт", text: $editor.port)
                             .keyboardType(.numberPad)
                     }
                 }
                 Section {
-                    TextField("Username", text: $editor.username)
+                    TextField("Имя пользователя", text: $editor.username)
                         .textContentType(.username)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
-                    SecureField("Password", text: $editor.password)
+                    SecureField("Пароль", text: $editor.password)
                         .textContentType(.password)
                 } header: {
-                    Text("Account")
+                    Text("Учётная запись")
                 } footer: {
                     if editor.isEditing || editor.saveToHosts {
-                        Text("The password is stored only in this iPad's Keychain.")
+                        Text("Пароль хранится только в Связке ключей этого iPad.")
                     }
                 }
                 if !editor.isEditing {
                     Section {
-                        Toggle("Save to Hosts", isOn: $editor.saveToHosts)
+                        Toggle("Сохранить в списке", isOn: $editor.saveToHosts)
                     }
                 } else {
                     SessionOverridesSection(overrides: $editor.overrides, macName: editor.effectiveName)
                     Section {
-                        Toggle("Allow legacy (less secure) sign-in", isOn: $editor.allowLegacyAuth)
+                        Toggle("Разрешить устаревший способ входа", isOn: $editor.allowLegacyAuth)
                     } header: {
-                        Text("Security")
+                        Text("Безопасность")
                     } footer: {
-                        Text("Only for Macs that can't use the modern sign-in. The legacy method can expose your "
-                             + "password to someone on the same network who impersonates this Mac. Screener still "
-                             + "refuses if the Mac's identity doesn't match the one it remembered."
-                             + (editor.hasPinnedIdentity ? "" : "\nThis Mac's identity is remembered after the "
-                                + "first successful sign-in."))
+                        Text("Только для Mac без поддержки современного способа входа. Злоумышленник в той же сети может "
+                             + "выдать себя за этот Mac и узнать ваш пароль. Screener прервёт подключение, "
+                             + "если ключ Mac отличается от сохранённого."
+                             + (editor.hasPinnedIdentity ? "" : "\nScreener запомнит ключ Mac после "
+                                + "первого успешного входа."))
                     }
                 }
                 statusSection
@@ -84,16 +84,16 @@ struct ConnectSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") {
+                    Button("Отменить") {
                         Task { if connector.isBusy { await connector.cancel() } }
                         dismiss()
                     }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     if editor.isEditing {
-                        Button("Save") { save() }.disabled(!editor.canSave)
+                        Button("Сохранить") { save() }.disabled(!editor.canSave)
                     } else {
-                        Button("Connect") { connect() }.disabled(!editor.canConnect || connector.isBusy)
+                        Button("Подключиться") { connect() }.disabled(!editor.canConnect || connector.isBusy)
                     }
                 }
             }
@@ -117,8 +117,8 @@ struct ConnectSheet: View {
 
     private var title: String {
         switch editor.mode {
-        case .new: "Connect to Mac"
-        case .edit: "Edit Mac"
+        case .new: "Подключение к Mac"
+        case .edit: "Изменить Mac"
         case .discovered(let d): d.name
         }
     }
@@ -126,19 +126,19 @@ struct ConnectSheet: View {
     @ViewBuilder private var statusSection: some View {
         Section {
             if connector.isResolving {
-                HStack { ProgressView(); Text("Looking up the Mac…") }
+                HStack { ProgressView(); Text("Поиск Mac…") }
             } else if let error = saveError ?? connector.error {
                 Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(.red)
             } else if !editor.isEditing {
                 switch model.state {
                 case .connecting:
-                    HStack { ProgressView(); Text("Connecting…") }
+                    HStack { ProgressView(); Text("Подключение…") }
                 case .failed(let message):
                     Label(message, systemImage: "exclamationmark.triangle").foregroundStyle(.red)
                     // The Mac asked for legacy sign-in: allowing it is a per-Mac
                     // choice made in Edit Mac, so offer to save it without connecting.
                     if model.legacyAuthRequested, editor.saveToHosts, editor.canSave {
-                        Button("Save Mac Without Connecting") { saveWithoutConnecting() }
+                        Button("Сохранить без подключения") { saveWithoutConnecting() }
                     }
                 default:
                     EmptyView()
@@ -169,7 +169,7 @@ struct ConnectSheet: View {
                                     persistPassword: r.connected)
                 } catch {
                     Log.hosts.error("save host failed: \(error)")
-                    saveError = "Couldn't save this Mac."
+                    saveError = "Не удалось сохранить этот Mac."
                     return
                 }
                 if r.connected {
@@ -177,7 +177,7 @@ struct ConnectSheet: View {
                                             rememberPassword: nil, context: context)
                     dismiss()
                 } else {
-                    saveError = connector.error ?? "Couldn't connect with that password. The old password was kept."
+                    saveError = connector.error ?? "Не удалось подключиться с этим паролем. Прежний пароль сохранён."
                 }
             }
         } else {
@@ -186,7 +186,7 @@ struct ConnectSheet: View {
                 dismiss()
             } catch {
                 Log.hosts.error("save host failed: \(error)")
-                saveError = "Couldn't save this Mac."
+                saveError = "Не удалось сохранить этот Mac."
             }
         }
     }
@@ -200,7 +200,7 @@ struct ConnectSheet: View {
             dismiss()
         } catch {
             Log.hosts.error("save host failed: \(error)")
-            saveError = "Couldn't save this Mac."
+            saveError = "Не удалось сохранить этот Mac."
         }
     }
 
@@ -221,7 +221,7 @@ struct ConnectSheet: View {
                     editor.host = r.address
                     editor.port = String(r.port)
                 } catch {
-                    connector.error = (error as? LocalizedError)?.errorDescription ?? "Couldn't find \(s.name)."
+                    connector.error = (error as? LocalizedError)?.errorDescription ?? "Не удалось найти \(s.name)."
                     return
                 }
             }
@@ -234,7 +234,7 @@ struct ConnectSheet: View {
                 }
             } catch {
                 Log.hosts.error("save host failed: \(error)")
-                saveError = "Couldn't save this Mac."
+                saveError = "Не удалось сохранить этот Mac."
             }
         }
     }
@@ -260,28 +260,28 @@ struct PasswordPromptView: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("Username", text: $username)
+                    TextField("Имя пользователя", text: $username)
                         .textContentType(.username)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
-                    SecureField("Password", text: $password)
+                    SecureField("Пароль", text: $password)
                         .textContentType(.password)
                         .onSubmit(go)
                 } header: {
                     Text(host.displayAddress)
                 }
                 Section {
-                    Toggle("Remember Password", isOn: $remember)
+                    Toggle("Запомнить пароль", isOn: $remember)
                 } footer: {
-                    Text("Saved in this iPad's Keychain after a successful connection.")
+                    Text("После успешного подключения пароль сохранится в Связке ключей этого iPad.")
                 }
             }
             .navigationTitle(host.name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button("Отменить") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Connect", action: go).disabled(username.isEmpty)
+                    Button("Подключиться", action: go).disabled(username.isEmpty)
                 }
             }
         }

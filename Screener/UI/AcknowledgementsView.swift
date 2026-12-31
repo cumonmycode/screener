@@ -9,7 +9,7 @@ struct AcknowledgementsView: View {
     static var noticesText: String {
         guard let url = Bundle.main.url(forResource: "THIRD_PARTY_NOTICES", withExtension: nil),
               let text = try? String(contentsOf: url, encoding: .utf8) else {
-            return "The third-party notices are missing from this build."
+            return "В этой сборке нет уведомлений о сторонних компонентах."
         }
         return text
     }
@@ -27,11 +27,11 @@ struct AcknowledgementsView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Screener").font(.title2.bold())
-                        Text("Version \(version)").foregroundStyle(.secondary)
+                        Text("Версия \(version)").foregroundStyle(.secondary)
                     }
-                    Text("Screener is free software under the GNU Affero General Public License v3.0.")
+                    Text("Screener распространяется по свободной лицензии GNU Affero General Public License v3.0.")
                     Divider()
-                    Text("Acknowledgements").font(.headline)
+                    Text("Благодарности и лицензии").font(.headline)
                     Text(Self.noticesText)
                         .font(.system(.footnote, design: .monospaced))
                         .textSelection(.enabled)
@@ -39,10 +39,10 @@ struct AcknowledgementsView: View {
                 .padding()
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .navigationTitle("About")
+            .navigationTitle("О приложении")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) { Button("Готово") { dismiss() } }
             }
         }
     }

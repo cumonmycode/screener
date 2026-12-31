@@ -452,11 +452,11 @@ final class ModifierKeyPathsTests: XCTestCase {
         let r = make()
         let bar = r.view.keyboardAccessory
         let cmdButton = bar.button(for: .modifier(.command))
-        XCTAssertEqual(cmdButton?.accessibilityValue, "Off")
+        XCTAssertEqual(cmdButton?.accessibilityValue, "Выкл.")
         r.menu.tapModifier(.command)                                   // from the floating menu
         r.menu.tapModifier(.fn)
-        for _ in 0..<20 where cmdButton?.accessibilityValue == "Off" { await Task.yield() }
-        XCTAssertEqual(cmdButton?.accessibilityValue, "Latched for the next key")
+        for _ in 0..<20 where cmdButton?.accessibilityValue == "Выкл." { await Task.yield() }
+        XCTAssertEqual(cmdButton?.accessibilityValue, "До следующей клавиши")
         XCTAssertEqual(bar.title(for: .key(.left)), "home")
         XCTAssertEqual(bar.title(for: .modifier(.command)), "⌘")
     }

@@ -12,9 +12,9 @@
 // through a RedrawCoalescer (at most one pending main-queue hop, however many
 // tiles publish). A static screen therefore costs no GPU work and no
 // drawables. A redraw with nothing drawable marks the version seen and keeps
-// the last presented picture on the layer (e.g. behind "Reconnecting…").
+// the last presented picture on the layer (e.g. behind "Повторное подключение…").
 //
-// Pacing (VideoFrameStore header; OPT-IN: the "Smooth Playback" menu
+// Pacing (VideoFrameStore header; OPT-IN: the "Плавное видео" menu
 // toggle, or SCREENER_PACING=1/0 which overrides it — PacingConfig): pictures are queued with due times, so while any is queued
 // the view runs its display link (up to the screen's maximum rate) and each
 // vsync presents the newest due picture; `pacingIdle` after the queue
@@ -240,7 +240,13 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
             return nil
         }
         do {
-            let library = try device.makeDefaultLibrary(bundle: Bundle(for: MetalRenderer.self))
+            // Compile the bundled shader source on devices without a prebuilt metallib.
+            let bundle = Bundle(for: MetalRenderer.self)
+            guard let url = bundle.url(forResource: "Shaders", withExtension: "metal.txt") else {
+                throw CocoaError(.fileNoSuchFile)
+            }
+            let source = try String(contentsOf: url, encoding: .utf8)
+            let library = try device.makeLibrary(source: source, options: nil)
             let desc = MTLRenderPipelineDescriptor()
             desc.vertexFunction = library.makeFunction(name: "stripVertex")
             desc.fragmentFunction = library.makeFunction(name: "stripFragment")

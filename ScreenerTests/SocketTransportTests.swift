@@ -299,7 +299,7 @@ final class SocketTransportTests: XCTestCase {
             XCTFail("expected noIPv4")
         } catch {
             XCTAssertEqual(error as? IPv4Resolver.Failure, .noIPv4(host: "::1"))
-            XCTAssertTrue(error.localizedDescription.hasPrefix("This Mac has no IPv4 address on this network"))
+            XCTAssertTrue(error.localizedDescription.hasPrefix("У этого Mac нет адреса IPv4 в сети"))
         }
     }
 

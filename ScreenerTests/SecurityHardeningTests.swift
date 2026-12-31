@@ -20,14 +20,14 @@ final class SecurityHardeningTests: XCTestCase {
     }
 
     func testServerTextIsLabelledInTheUI() {
-        XCTAssertEqual(ServerText.labelled("Too many attempts\n"), "Message from the Mac: “Too many attempts”")
+        XCTAssertEqual(ServerText.labelled("Too many attempts\n"), "Сообщение от Mac — «Too many attempts»")
         XCTAssertNil(ServerText.labelled("\n\u{0}"))
         XCTAssertNil(ServerText.labelled(nil))
         let refused = ControlSession.describe(RFBHandshakeError.serverRefused(reason: "Go away"))
-        XCTAssertTrue(refused.contains("Message from the Mac: “Go away”"), refused)
+        XCTAssertTrue(refused.contains("Сообщение от Mac — «Go away»"), refused)
         let rejected = UserFacingError.message(for: AuthError.rejected(reason: "Locked\nout"))
         XCTAssertTrue(rejected.hasPrefix(UserFacingError.authRejectedMessage), rejected)
-        XCTAssertTrue(rejected.contains("Message from the Mac: “Locked out”"), rejected)
+        XCTAssertTrue(rejected.contains("Сообщение от Mac — «Locked out»"), rejected)
         let ss = ControlSessionError.sessionSelectUnsupported(consoleUser: "eve\n\u{202E}x").errorDescription ?? ""
         XCTAssertTrue(ss.contains("(eve x)"), ss)
     }

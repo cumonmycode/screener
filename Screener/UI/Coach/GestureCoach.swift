@@ -69,53 +69,53 @@ enum GestureCoach {
 
     static let trackpadCards: [CoachCard] = [
         CoachCard(id: "move", systemImage: "hand.point.up.left.fill",
-                  title: "Move the Pointer", subtitle: "One finger moves the pointer, like a trackpad.",
+                  title: "Перемещение указателя", subtitle: "Ведите пальцем по экрану, как по трекпаду.",
                   kind: .moveTrackpad),
         CoachCard(id: "click", systemImage: "hand.tap.fill",
-                  title: "Click", subtitle: "Tap to click. Tap with two fingers to right-click, "
-                     + "three to middle-click.",
+                  title: "Щелчок", subtitle: "Коснитесь экрана одним пальцем для левого щелчка, двумя — для правого, "
+                     + "тремя — для среднего.",
                   kind: .tap),
         CoachCard(id: "drag", systemImage: "hand.draw.fill",
-                  title: "Drag", subtitle: "Touch and hold until the blue ring appears, then move. "
-                     + "Hold two fingers (red) to right-drag, three (green) to middle-drag.",
+                  title: "Перетаскивание", subtitle: "Удерживайте палец до появления синего кольца и ведите по экрану. "
+                     + "Два пальца (красный) — правая кнопка, три (зелёный) — средняя.",
                   kind: .longPress),
         CoachCard(id: "scrollZoom", systemImage: "hand.draw",
-                  title: "Scroll & Zoom", subtitle: "Two fingers drag to scroll. Pinch to zoom; "
-                     + "two-finger double-tap resets.",
+                  title: "Прокрутка и масштаб", subtitle: "Для прокрутки проведите двумя пальцами. Сведите или разведите их для изменения масштаба. "
+                     + "Дважды коснитесь двумя пальцами для сброса.",
                   kind: .pinch),
         CoachCard(id: "swipe", systemImage: "hand.raised.fingers.spread.fill",
-                  title: "Spaces & Mission Control", subtitle: "Swipe three fingers left or right to switch "
-                     + "Spaces, up for Mission Control, down for App Exposé.",
+                  title: "Рабочие столы", subtitle: "Смахните тремя пальцами вбок для смены рабочего стола, "
+                     + "вверх для Mission Control, вниз для просмотра окон приложения.",
                   kind: .swipe),
         CoachCard(id: "menu", systemImage: "circle.grid.2x2.fill",
-                  title: "Open the Control Menu", subtitle: "Tap the floating button — or press ⌘⌥M. "
-                     + "Shake the iPad to find the pointer.",
+                  title: "Меню управления", subtitle: "Нажмите плавающую кнопку или ⌘⌥M. "
+                     + "Встряхните iPad, чтобы найти указатель.",
                   kind: .menu),
     ]
 
     static let directCards: [CoachCard] = [
         CoachCard(id: "move", systemImage: "hand.point.up.left",
-                  title: "Tap to Click", subtitle: "The pointer follows your finger; tap where you touch to click.",
+                  title: "Касание", subtitle: "Коснитесь нужного места, чтобы переместить указатель и щёлкнуть.",
                   kind: .moveDirect),
         CoachCard(id: "rightClick", systemImage: "hand.tap",
-                  title: "Right- & Middle-Click", subtitle: "Tap with two fingers to right-click, three to "
-                     + "middle-click, where you touch.",
+                  title: "Правая и средняя кнопки", subtitle: "Коснитесь двумя пальцами для правого щелчка, "
+                     + "тремя — для среднего.",
                   kind: .twoFingerTap),
         CoachCard(id: "drag", systemImage: "hand.draw.fill",
-                  title: "Drag", subtitle: "Drag with one finger. Or hold until the ring appears, then move: "
-                     + "one finger (blue) drags, two (red) right-drags, three (green) middle-drags.",
+                  title: "Перетаскивание", subtitle: "Удерживайте палец до появления кольца и ведите по экрану. "
+                     + "Синее кольцо — левая кнопка, красное (два пальца) — правая, зелёное (три) — средняя.",
                   kind: .drag),
         CoachCard(id: "scrollZoom", systemImage: "hand.draw",
-                  title: "Scroll & Zoom", subtitle: "Two fingers drag to scroll. Pinch to zoom; "
-                     + "two-finger double-tap resets.",
+                  title: "Прокрутка и масштаб", subtitle: "Для прокрутки проведите двумя пальцами. Сведите или разведите их для изменения масштаба. "
+                     + "Дважды коснитесь двумя пальцами для сброса.",
                   kind: .pinch),
         CoachCard(id: "swipe", systemImage: "hand.raised.fingers.spread.fill",
-                  title: "Spaces & Mission Control", subtitle: "Swipe three fingers left or right to switch "
-                     + "Spaces, up for Mission Control, down for App Exposé.",
+                  title: "Рабочие столы", subtitle: "Смахните тремя пальцами вбок для смены рабочего стола, "
+                     + "вверх для Mission Control, вниз для просмотра окон приложения.",
                   kind: .swipe),
         CoachCard(id: "menu", systemImage: "circle.grid.2x2.fill",
-                  title: "Open the Control Menu", subtitle: "Tap the floating button — or press ⌘⌥M. "
-                     + "Shake the iPad to find the pointer.",
+                  title: "Меню управления", subtitle: "Нажмите плавающую кнопку или ⌘⌥M. "
+                     + "Встряхните iPad, чтобы найти указатель.",
                   kind: .menu),
     ]
 }

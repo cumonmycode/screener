@@ -43,19 +43,19 @@ enum DisplayMode: String, CaseIterable, Identifiable, Sendable {
 
     var title: String {
         switch self {
-        case .fitRetina: "Fit (Retina)"
-        case .moreSpace: "More Space"
-        case .sharper: "Sharper"
-        case .matchMac: "Match Mac"
+        case .fitRetina: "По размеру окна (Retina)"
+        case .moreSpace: "Больше места"
+        case .sharper: "Выше чёткость"
+        case .matchMac: "Как на Mac"
         }
     }
 
     var detail: String {
         switch self {
-        case .fitRetina: "The Mac's desktop matches this window, pixel for pixel."
-        case .moreSpace: "25% more desktop; text is smaller."
-        case .sharper: "Larger text and fewer pixels: crisper while things move."
-        case .matchMac: "The Mac's own resolution; doesn't follow rotation or window size."
+        case .fitRetina: "Рабочий стол Mac точно соответствует размеру окна в пикселях."
+        case .moreSpace: "На 25% больше места, но текст мельче."
+        case .sharper: "Текст крупнее, изображение в движении чётче."
+        case .matchMac: "Разрешение Mac сохраняется при повороте и изменении размера окна."
         }
     }
 

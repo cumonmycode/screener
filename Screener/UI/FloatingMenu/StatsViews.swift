@@ -54,15 +54,15 @@ struct StatsOverlay: View {
             }
             Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 3) {
                 GridRow {
-                    metric("fps", stats.latest.map { String(format: "%.0f", $0.fps) }, color: Self.fpsColor)
-                    metric("Mbps", stats.latest.map { String(format: "%.1f", $0.mbps) }, color: Self.mbpsColor)
+                    metric("кадр/с", stats.latest.map { String(format: "%.0f", $0.fps) }, color: Self.fpsColor)
+                    metric("Мбит/с", stats.latest.map { String(format: "%.1f", $0.mbps) }, color: Self.mbpsColor)
                 }
                 GridRow {
-                    metric("decode", stats.latest?.decodeMs.map { String(format: "%.1f ms", $0) })
-                    metric("loss", stats.latest?.lossPercent.map { String(format: "%.1f%%", $0) })
+                    metric("Декод.", stats.latest?.decodeMs.map { String(format: "%.1f мс", $0) })
+                    metric("Потери", stats.latest?.lossPercent.map { String(format: "%.1f%%", $0) })
                 }
                 GridRow {
-                    metric("BWE", stats.latest?.bweMbps.map { String(format: "%.0f Mbps", $0) })
+                    metric("Канал", stats.latest?.bweMbps.map { String(format: "%.0f Мбит/с", $0) })
                     Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])
                 }
             }
@@ -73,7 +73,7 @@ struct StatsOverlay: View {
         .menuGlass(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .allowsHitTesting(false)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Stream statistics")
+        .accessibilityLabel("Статистика потока")
         .accessibilityValue(accessibilityValue)
     }
 
@@ -89,11 +89,11 @@ struct StatsOverlay: View {
     }
 
     private var accessibilityValue: String {
-        guard let s = stats.latest else { return "Waiting for data" }
-        var parts = [String(format: "%.0f frames per second", s.fps), String(format: "%.1f megabits per second", s.mbps)]
-        if let d = s.decodeMs { parts.append(String(format: "decode %.1f milliseconds", d)) }
-        if let l = s.lossPercent { parts.append(String(format: "loss %.1f percent", l)) }
-        if let b = s.bweMbps { parts.append(String(format: "bandwidth estimate %.0f megabits per second", b)) }
+        guard let s = stats.latest else { return "Ожидание данных" }
+        var parts = [String(format: "%.0f кадров в секунду", s.fps), String(format: "%.1f мегабит в секунду", s.mbps)]
+        if let d = s.decodeMs { parts.append(String(format: "декодирование %.1f мс", d)) }
+        if let l = s.lossPercent { parts.append(String(format: "потери %.1f процента", l)) }
+        if let b = s.bweMbps { parts.append(String(format: "оценка пропускной способности %.0f мегабит в секунду", b)) }
         return parts.joined(separator: ", ")
     }
 }

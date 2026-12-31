@@ -7,13 +7,16 @@ import UniformTypeIdentifiers
 /// sticky modifiers, special keys, Mac shortcuts, Keyboard, Type Password,
 /// Share Log, Disconnect, …) and SessionStatusOverlay: the connection stage
 /// until the first picture decodes, which then fades in from a blur
-/// ("Reconnecting…" over the last picture while a suspended session is resumed).
+/// ("Повторное подключение…" over the last picture while a suspended session is resumed).
 struct SessionView: View {
     let model: SessionCoordinator
-    /// The menu's "Switch Mac" list (HostListView; nil: no tile).
+    /// The menu's "Сменить Mac" list (HostListView; nil: no tile).
     var switchMac: MacSwitcher? = nil
     /// The saved Mac menu changes are remembered for ("Saved for <name>").
     var savedFor: String? = nil
+    @AppStorage(ScreenerSettings.quickKeyboardKey) private var quickKeyboard = true
+    @AppStorage(ScreenerSettings.autoKeyboardKey) private var autoKeyboard = false
+    @AppStorage(ScreenerSettings.fitKeyboardKey) private var fitKeyboard = true
     @State private var keyboardVisible = false
     @State private var menu = ControlMenuModel()
     @State private var menuExpanded = false
@@ -53,8 +56,8 @@ struct SessionView: View {
                              pip: pip)
                 .overlay { FeedbackOverlayView(center: feedback, safeArea: safeArea) }
                 .resizeFeedback(model)
-                .ignoresSafeArea()
-            // Stages / first-picture reveal / "Reconnecting…" (SessionOverlays.swift).
+                .ignoresSafeArea(fitKeyboard ? .container : .all)
+            // Stages / first-picture reveal / "Повторное подключение…" (SessionOverlays.swift).
             SessionStatusOverlay(model: model)
             FloatingMenuView(menu: menu, expanded: $menuExpanded, keyboardVisible: $keyboardVisible,
                              controls: SessionControls(inputAvailable: model.input != nil,
@@ -63,6 +66,19 @@ struct SessionView: View {
                                                        sendClipboard: { model.clipboard.sendToMac() },
                                                        openCoach: { showCoach = true },
                                                        switchMac: switchMac))
+            if quickKeyboard && !showCoach && !menuExpanded && model.input != nil && model.hasFirstFrame {
+                Button {
+                    keyboardVisible.toggle()
+                } label: {
+                    Image(systemName: keyboardVisible ? "keyboard.chevron.compact.down" : "keyboard")
+                        .font(.title3).frame(width: 48, height: 44)
+                }
+                .buttonStyle(.plain)
+                .glassEffect(.regular.interactive(), in: Capsule())
+                .accessibilityLabel(keyboardVisible ? "Скрыть клавиатуру" : "Показать клавиатуру")
+                .padding(12)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+            }
             if landscapeHint && !showCoach {
                 LandscapeHint()
                     .onTapGesture { landscapeHint = false }
@@ -71,7 +87,10 @@ struct SessionView: View {
                     .transition(.opacity.combined(with: .move(edge: .bottom)))
             }
             if showCoach {
-                GestureCoachOverlay { showCoach = false }
+                GestureCoachOverlay {
+                    showCoach = false
+                    if autoKeyboard { keyboardVisible = true }
+                }
             }
             // App-switcher / Home Screen privacy (L5): cover only while the
             // scene is actually `.background` — the phase in which iOS keeps
@@ -117,8 +136,9 @@ struct SessionView: View {
             model.setDisplayMode(DisplayMode(rawValue: raw) ?? .default)
         }
         .onChange(of: model.hasFirstFrame) { _, has in
-            guard has, GestureCoach.markSeenIfFirstTime() else { return }
-            showCoach = true
+            guard has else { return }
+            if GestureCoach.markSeenIfFirstTime() { showCoach = true }
+            else if autoKeyboard { keyboardVisible = true }
         }
         // Toasts, the stats overlay, Keep Screen Awake (UI/Toast/SessionPolish.swift).
         .sessionPolish(model, savedFor: savedFor)
@@ -186,7 +206,7 @@ private extension PrivacyCoverPolicy.Phase {
 /// iPhone in portrait: a Mac desktop is wide; turning sideways gives it more room.
 private struct LandscapeHint: View {
     var body: some View {
-        Label("Turn iPhone sideways for a larger Mac desktop", systemImage: "rotate.right")
+        Label("Поверните iPhone горизонтально, чтобы увеличить рабочий стол Mac", systemImage: "rotate.right")
             .font(.subheadline.weight(.semibold))
             .padding(.horizontal, 16)
             .padding(.vertical, 10)
@@ -228,7 +248,7 @@ struct RedactedLog: Transferable {
 struct ShareLogButton: View {
     var body: some View {
         ShareLink(item: RedactedLog(), preview: SharePreview("screener.log")) {
-            Label("Share Log", systemImage: "doc.text.magnifyingglass")
+            Label("Поделиться журналом", systemImage: "doc.text.magnifyingglass")
         }
     }
 }

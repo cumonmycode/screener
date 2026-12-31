@@ -131,9 +131,9 @@ enum StreamQuality: Equatable, Sendable {
 
     var accessibilityName: String {
         switch self {
-        case .good: "good"
-        case .fair: "fair"
-        case .poor: "poor"
+        case .good: "хорошее"
+        case .fair: "среднее"
+        case .poor: "плохое"
         }
     }
 }
@@ -165,7 +165,7 @@ enum ChromaFormat: String, Equatable, Sendable {
     }
 }
 
-/// "HP · 4:4:4 · 60 fps · 58 Mbps".
+/// "HP · 4:4:4 · 60 кадр/с · 58 Мбит/с".
 enum QualityBadgeText {
     /// High Performance (HEVC) is the only stream Screener plays.
     static let codec = "HP"
@@ -174,7 +174,7 @@ enum QualityBadgeText {
         var parts = [codec]
         if let chroma { parts.append(chroma.rawValue) }
         if let s {
-            parts.append("\(Int(s.fps.rounded())) fps")
+            parts.append("\(Int(s.fps.rounded())) кадр/с")
             parts.append(mbps(s.mbps))
         }
         return parts.joined(separator: " · ")
@@ -182,16 +182,16 @@ enum QualityBadgeText {
 
     /// One decimal under 10 Mbps, whole numbers above.
     static func mbps(_ v: Double) -> String {
-        v < 9.95 ? String(format: "%.1f Mbps", v) : "\(Int(v.rounded())) Mbps"
+        v < 9.95 ? String(format: "%.1f Мбит/с", v) : "\(Int(v.rounded())) Мбит/с"
     }
 
     static func accessibilityText(_ s: StatsSample?, chroma: ChromaFormat?) -> String {
-        var parts = ["High Performance"]
-        if let chroma { parts.append(chroma == .rgb ? "RGB" : "chroma \(chroma.rawValue)") }
+        var parts = ["Высокая производительность"]
+        if let chroma { parts.append(chroma == .rgb ? "RGB" : "цветность \(chroma.rawValue)") }
         if let s {
-            parts.insert("Stream quality \(StreamQuality.classify(s).accessibilityName)", at: 0)
-            parts.append("\(Int(s.fps.rounded())) frames per second")
-            parts.append(mbps(s.mbps).replacingOccurrences(of: "Mbps", with: "megabits per second"))
+            parts.insert("Качество потока — \(StreamQuality.classify(s).accessibilityName)", at: 0)
+            parts.append("\(Int(s.fps.rounded())) кадров в секунду")
+            parts.append(mbps(s.mbps).replacingOccurrences(of: "Мбит/с", with: "мегабит в секунду"))
         }
         return parts.joined(separator: ", ")
     }

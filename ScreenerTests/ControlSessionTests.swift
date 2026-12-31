@@ -436,7 +436,7 @@ final class ControlSessionTests: XCTestCase {
             XCTFail("expected sessionSelectUnsupported")
         } catch let e as ControlSessionError {
             XCTAssertEqual(e, .sessionSelectUnsupported(consoleUser: "alice"))
-            XCTAssertTrue(e.localizedDescription.contains("Another user"), e.localizedDescription)
+            XCTAssertTrue(e.localizedDescription.contains("Другой пользователь"), e.localizedDescription)
         }
     }
 

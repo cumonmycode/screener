@@ -4,29 +4,29 @@ import XCTest
 final class UserFacingErrorTests: XCTestCase {
     func testCommonErrorsMapToFriendlyText() {
         let cases: [(Error, String)] = [
-            (TransportError.posix(ECONNREFUSED), "Screen Sharing isn't on, or this Mac isn't reachable."),
+            (TransportError.posix(ECONNREFUSED), "Общий экран выключен или Mac недоступен."),
             (TransportError.timeout, UserFacingError.noRouteMessage),
             (ControlSessionError.timeout(step: "connect"), UserFacingError.noRouteMessage),
-            (ControlSessionError.timeout(step: "auth"), "The Mac didn't respond."),
+            (ControlSessionError.timeout(step: "auth"), "Mac не ответил."),
             (TransportError.posix(ETIMEDOUT), UserFacingError.noRouteMessage),
-            (AuthError.rejected(reason: nil), "Wrong username or password."),
-            (AuthError.rejected(reason: nil), "Wrong username or password."),
-            (AuthError.rejected(reason: "bad"), "Wrong username or password. Message from the Mac: “bad”"),
-            (TransportError.posix(ECONNABORTED), "The connection to the Mac was lost."),
-            (TransportError.posix(ECONNRESET), "The Mac ended the session."),
-            (TransportError.posix(EPIPE), "The Mac ended the session."),
-            (TransportError.posix(ENOTCONN), "The connection to the Mac was lost."),
-            (MediaTransportError.channelFailed("receive: Network is down (50)"), "The connection to the Mac was lost."),
+            (AuthError.rejected(reason: nil), "Неверное имя пользователя или пароль."),
+            (AuthError.rejected(reason: nil), "Неверное имя пользователя или пароль."),
+            (AuthError.rejected(reason: "bad"), "Неверное имя пользователя или пароль. Сообщение от Mac — «bad»"),
+            (TransportError.posix(ECONNABORTED), "Соединение с Mac потеряно."),
+            (TransportError.posix(ECONNRESET), "Mac завершил сеанс."),
+            (TransportError.posix(EPIPE), "Mac завершил сеанс."),
+            (TransportError.posix(ENOTCONN), "Соединение с Mac потеряно."),
+            (MediaTransportError.channelFailed("receive: Network is down (50)"), "Соединение с Mac потеряно."),
             (MediaTransportError.localNetworkBlocked(errno: EPERM),
-             "Screener needs Local Network access — check Settings › Privacy & Security › Local Network."),
+             "Разрешите Screener доступ к сети в разделе «Настройки › Конфиденциальность и безопасность › Локальная сеть»."),
             (TransportError.posix(EPERM),
-             "Screener needs Local Network access — check Settings › Privacy & Security › Local Network."),
+             "Разрешите Screener доступ к сети в разделе «Настройки › Конфиденциальность и безопасность › Локальная сеть»."),
             (TransportError.posix(EACCES), MediaTransportError.localNetworkMessage),
             (MediaTransportError.localNetworkBlocked(errno: EACCES), MediaTransportError.localNetworkMessage),
-            (IPv4Resolver.Failure.timedOut(host: "mac.local"), "Couldn't look up mac.local."),
+            (IPv4Resolver.Failure.timedOut(host: "mac.local"), "Не удалось найти mac.local."),
             (TransportError.failed("POSIXErrorCode(rawValue: 53): Software caused connection abort"),
-             "Couldn't connect to the Mac."),
-            (TransportError.posix(EIO), "Couldn't connect to the Mac."),
+             "Не удалось подключиться к Mac."),
+            (TransportError.posix(EIO), "Не удалось подключиться к Mac."),
         ]
         for (error, expected) in cases {
             XCTAssertEqual(UserFacingError.message(for: error), expected, "\(error)")
@@ -48,7 +48,7 @@ final class UserFacingErrorTests: XCTestCase {
     /// Only a real privacy denial is "Local Network"; no route / no answer
     /// is "Can't reach this Mac" (TCP and UDP alike).
     func testRoutingErrorsAndTCPTimeoutSayTheMacCantBeReached() {
-        let reach = "Can't reach this Mac — check it's awake and on this network."
+        let reach = "Mac недоступен. Убедитесь, что он не спит и подключён к этой сети."
         XCTAssertEqual(UserFacingError.noRouteMessage, reach)
         for e in [EHOSTUNREACH, EHOSTDOWN, ENETUNREACH, ENETDOWN] {
             XCTAssertEqual(UserFacingError.message(for: TransportError.posix(e)), reach, "tcp errno \(e)")
@@ -59,7 +59,7 @@ final class UserFacingErrorTests: XCTestCase {
         XCTAssertEqual(UserFacingError.message(for: TransportError.timeout), reach)
         XCTAssertEqual(UserFacingError.message(for: ControlSessionError.timeout(step: "connect")), reach)
         XCTAssertEqual(UserFacingError.message(for: MediaTransportError.localNetworkBlocked(errno: EPERM)),
-                       "Screener needs Local Network access — check Settings › Privacy & Security › Local Network.")
+                       "Разрешите Screener доступ к сети в разделе «Настройки › Конфиденциальность и безопасность › Локальная сеть».")
         XCTAssertEqual(UserFacingError.message(for: TransportError.posix(EPERM)), MediaTransportError.localNetworkMessage)
     }
 
@@ -223,7 +223,7 @@ final class IPv4ResolverTimeoutTests: XCTestCase {
             XCTFail("expected a timeout")
         } catch {
             XCTAssertEqual(error as? IPv4Resolver.Failure, .timedOut(host: "mac.local"))
-            XCTAssertEqual(UserFacingError.message(for: error), "Couldn't look up mac.local.")
+            XCTAssertEqual(UserFacingError.message(for: error), "Не удалось найти mac.local.")
         }
     }
 

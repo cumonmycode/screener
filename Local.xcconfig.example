@@ -11,3 +11,6 @@ DEVELOPMENT_TEAM = ABCDE12345
 
 // A bundle id registered to your team, e.g. com.yourname.screener.
 SCREENER_BUNDLE_ID = com.example.screener
+
+// Optional macOS CoreHID capability probe only (Tools/TouchProbe).
+TOUCH_PROBE_BUNDLE_ID = com.example.screener.touch

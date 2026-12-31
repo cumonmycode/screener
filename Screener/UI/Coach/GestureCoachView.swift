@@ -23,7 +23,7 @@ struct GestureCoachOverlay: View {
             Color.black.opacity(0.55).ignoresSafeArea()
                 .onTapGesture(perform: onDismiss)
             VStack(spacing: compactHeight ? 8 : 20) {
-                Text("Gestures — \(touchMode.title) Mode")
+                Text("Жесты · \(touchMode.title)")
                     .font(.headline)
                     .foregroundStyle(.white)
                     .padding(.top, compactHeight ? 8 : 28)
@@ -37,7 +37,7 @@ struct GestureCoachOverlay: View {
                 .tabViewStyle(.page(indexDisplayMode: .always))
                 .indexViewStyle(.page(backgroundDisplayMode: .always))
                 .frame(height: AdaptiveLayout.coachCardHeight(vertical: verticalSizeClass))
-                Button("Got it") { onDismiss() }
+                Button("Понятно") { onDismiss() }
                     .buttonStyle(.glassProminent)
                     .padding(.bottom, compactHeight ? 8 : 28)
             }
@@ -149,7 +149,7 @@ private struct CoachIconView: View {
 }
 
 #if DEBUG
-#Preview("Trackpad") {
+#Preview("Трекпад") {
     GestureCoachOverlay(onDismiss: {})
 }
 #endif

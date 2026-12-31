@@ -1,5 +1,6 @@
 name: Screener
 options:
+  developmentLanguage: ru
   bundleIdPrefix: com.vestal
   deploymentTarget:
     iOS: "26.0"
@@ -44,6 +45,8 @@ targets:
       path: Screener/Info.plist
       properties:
         CFBundleDisplayName: Screener
+        CFBundleShortVersionString: "1.1"
+        CFBundleVersion: "2"
         UILaunchScreen:
           UIColorName: LaunchBackground
         # iPhone: every orientation but upside-down (landscape suits a Mac
@@ -54,7 +57,7 @@ targets:
         UISupportedInterfaceOrientations~ipad:
           [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown,
            UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
-        NSLocalNetworkUsageDescription: Screener connects to Macs on your local network for screen sharing.
+        NSLocalNetworkUsageDescription: Screener нужен доступ к локальной сети для поиска компьютеров Mac и управления их экраном.
         NSBonjourServices: [_rfb._tcp]
         UIApplicationSupportsIndirectInputEvents: true
         # Picture in Picture (Media/PiP): PiP needs the audio background mode.

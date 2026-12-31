@@ -1,0 +1,18 @@
+name: TouchProbe
+configFiles:
+  Debug: ../../Local.xcconfig
+  Release: ../../Local.xcconfig
+targets:
+  TouchProbe:
+    platform: macOS
+    deploymentTarget: "27.0"
+    type: application
+    sources: [TouchProbe.swift]
+    settings:
+      base:
+        SWIFT_VERSION: "6.0"
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGN_ENTITLEMENTS: Probe.entitlements
+        PRODUCT_BUNDLE_IDENTIFIER: $(TOUCH_PROBE_BUNDLE_ID)
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_IDENTITY: Apple Development

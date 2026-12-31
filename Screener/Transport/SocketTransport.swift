@@ -165,12 +165,12 @@ enum IPv4Resolver {
         var errorDescription: String? {
             switch self {
             case .timedOut(let h):
-                return "Couldn't look up \(h)."
+                return "Не удалось найти \(h)."
             case .noIPv4(let h):
-                return "This Mac has no IPv4 address on this network (\(h) resolves only to IPv6). "
-                    + "High Performance screen sharing needs IPv4."
+                return "У этого Mac нет адреса IPv4 в сети (\(h) доступен только по IPv6). "
+                    + "Для высокой производительности нужен IPv4."
             case .unresolvable(let h, let d):
-                return "Cannot find \(h) on this network (\(d))."
+                return "Не удалось найти \(h) в этой сети (\(d))."
             }
         }
     }

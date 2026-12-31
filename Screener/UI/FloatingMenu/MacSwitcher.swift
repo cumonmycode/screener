@@ -29,12 +29,12 @@ struct SwitchMacTile: View {
 
     var body: some View {
         Button { showList = true } label: {
-            TileLabel(title: "Switch Mac", image: "arrow.left.arrow.right.square", selected: showList,
+            TileLabel(title: "Сменить Mac", image: "arrow.left.arrow.right.square", selected: showList,
                       destructive: false)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Switch Mac")
-        .accessibilityHint("Ends this session and connects to another saved Mac.")
+        .accessibilityLabel("Сменить Mac")
+        .accessibilityHint("Завершает сеанс и подключается к другому сохранённому Mac.")
         .popover(isPresented: $showList) {
             MacSwitcherList(macs: switcher.macs) { id in
                 showList = false
@@ -54,7 +54,7 @@ private struct MacSwitcherList: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Switch Mac").font(.headline).padding(.horizontal, 16).padding(.vertical, 12)
+            Text("Сменить Mac").font(.headline).padding(.horizontal, 16).padding(.vertical, 12)
             Divider()
             ScrollView {
                 VStack(spacing: 0) {
@@ -78,7 +78,7 @@ private struct MacSwitcherList: View {
                 }
                 Spacer(minLength: 8)
                 if mac.isCurrent {
-                    Text("Current").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                    Text("Текущий").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                 }
             }
             .padding(.horizontal, 16)
@@ -89,7 +89,7 @@ private struct MacSwitcherList: View {
         .disabled(mac.isCurrent)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(mac.name)
-        .accessibilityValue([mac.isCurrent ? "Current" : nil, mac.reachability.accessibilityLabel]
+        .accessibilityValue([mac.isCurrent ? "Текущий" : nil, mac.reachability.accessibilityLabel]
             .compactMap { $0 }.joined(separator: ", "))
         .accessibilityAddTraits(mac.isCurrent ? .isSelected : [])
     }

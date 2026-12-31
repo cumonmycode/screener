@@ -115,6 +115,10 @@ enum Keysyms {
     /// characters send their code point (Latin-1 keysyms equal their code
     /// points; beyond that the reference's on_char also sends the raw code
     /// point). Shift is added for characters that need it on a US layout.
+    // Physical QWERTY positions for shortcuts typed on a Russian software keyboard.
+    static let russianShortcut: [Character: Character] = Dictionary(uniqueKeysWithValues:
+        zip("йцукенгшщзхъфывапролджэячсмитьбю", "qwertyuiop[]asdfghjkl;'zxcvbnm,."))
+
     static func typed(_ ch: Character) -> [Typed] {
         ch.unicodeScalars.map { s in
             switch s {

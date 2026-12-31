@@ -164,7 +164,7 @@ private struct ZoomPill: View {
             .padding(.horizontal, 14)
             .padding(.vertical, 7)
             .glassEffect(.regular, in: Capsule())
-            .accessibilityLabel(String(format: "Zoom %.1f times", scale))
+            .accessibilityLabel(String(format: "Масштаб %.1f×", scale))
     }
 }
 
@@ -214,6 +214,6 @@ private struct MinimapView: View {
         })
         .padding(FeedbackHUDLayout.minimapRim)
         .glassEffect(.regular, in: RoundedRectangle(cornerRadius: 14))
-        .accessibilityLabel("Zoomed region on the remote screen")
+        .accessibilityLabel("Увеличенная область удалённого экрана")
     }
 }

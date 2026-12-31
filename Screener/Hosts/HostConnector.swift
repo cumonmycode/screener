@@ -88,14 +88,14 @@ final class HostConnector {
             } catch {
                 Log.hosts.error("bonjour resolve \(private: service.name) failed: \(error)")
                 if host.isEmpty {
-                    self.error = (error as? LocalizedError)?.errorDescription ?? "Couldn't find \(service.name)."
+                    self.error = (error as? LocalizedError)?.errorDescription ?? "Не удалось найти \(service.name)."
                     return (false, nil)
                 }
             }
         }
         guard gen == generation else { return (false, nil) }   // cancelled during the lookup
         guard !target.isEmpty else {
-            error = "This Mac has no address."
+            error = "У этого Mac нет адреса."
             return (false, nil)
         }
         await model.connect(host: target, port: targetPort, username: username, password: password,
@@ -116,7 +116,7 @@ final class HostConnector {
     /// password in the Keychain once the connect succeeds.
     func connect(saved: SavedHost, username: String? = nil, password: String, remember: Bool,
                  service: DiscoveredHost?, context: ModelContext) async {
-        guard let port = saved.portValue else { error = "Invalid port \(saved.port)."; return }
+        guard let port = saved.portValue else { error = "Неверный порт \(saved.port)."; return }
         guard !isBusy else { return }
         inFlight += 1
         defer { inFlight -= 1 }

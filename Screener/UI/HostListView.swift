@@ -66,24 +66,24 @@ struct HostListView: View {
     var body: some View {
         NavigationStack {
             content
-                .navigationTitle("Hosts")
+                .navigationTitle("Компьютеры")
                 .navigationBarTitleDisplayMode(.large)
-                .searchable(text: $search, prompt: "Search Macs")
+                .searchable(text: $search, prompt: "Поиск Mac")
                 .toolbar {
                     ToolbarItem(placement: .primaryAction) {
-                        Button { sheet = .new } label: { Label("Add Mac", systemImage: "plus") }
+                        Button { sheet = .new } label: { Label("Добавить Mac", systemImage: "plus") }
                     }
                     ToolbarItem(placement: .secondaryAction) { ShareLogButton() }
                     ToolbarItem(placement: .secondaryAction) {
                         Button(role: .destructive) { thumbnails.removeAll() } label: {
-                            Label("Clear All Thumbnails", systemImage: "photo.badge.minus")
+                            Label("Удалить все миниатюры", systemImage: "photo.badge.minus")
                         }
                     }
                     ToolbarItem(placement: .topBarLeading) {
-                        Button { sheet = .about } label: { Label("About", systemImage: "info.circle") }
+                        Button { sheet = .about } label: { Label("О приложении", systemImage: "info.circle") }
                     }
                     ToolbarItem(placement: .topBarLeading) {
-                        Button { showSettings = true } label: { Label("Settings", systemImage: "gearshape") }
+                        Button { showSettings = true } label: { Label("Настройки", systemImage: "gearshape") }
                     }
                 }
                 .sheet(item: $sheet) { sheet in sheetView(sheet) }
@@ -94,33 +94,33 @@ struct HostListView: View {
                 }
                 .sheet(isPresented: $showSettings) { SettingsView() }
                 .onChange(of: showSettings) { _, shown in if shown { resumer.cancel() } }
-                .confirmationDialog("Delete \(pendingDelete?.name ?? "this Mac")?",
+                .confirmationDialog("Удалить \(pendingDelete?.name ?? "этот Mac")?",
                                     isPresented: Binding(get: { pendingDelete != nil },
                                                          set: { if !$0 { pendingDelete = nil } }),
                                     titleVisibility: .visible, presenting: pendingDelete) { host in
-                    Button("Delete", role: .destructive) { delete(host) }
+                    Button("Удалить", role: .destructive) { delete(host) }
                 } message: { _ in
-                    Text("Its saved password is removed from the Keychain.")
+                    Text("Сохранённый пароль также будет удалён из Связки ключей.")
                 }
                 // H1: the Mac presented a key other than the pinned one; the
                 // connect stopped before any credential was sent. Re-pin only
                 // on this explicit choice.
-                .alert("This Mac's identity changed", isPresented: Binding(
+                .alert("Ключ Mac изменился", isPresented: Binding(
                     get: { identityChangedHost != nil },
                     set: { if !$0 { model.clearIdentityChange() } }),
                        presenting: identityChangedHost) { host in
                     let presented = model.identityChange?.presentedSHA256
-                    Button("Cancel", role: .cancel) { model.clearIdentityChange() }
-                    Button("Trust New Key", role: .destructive) {
+                    Button("Отменить", role: .cancel) { model.clearIdentityChange() }
+                    Button("Доверять новому ключу", role: .destructive) {
                         guard let presented else { return }
                         connector.trustNewKey(presented, for: host, context: context)
                         open(host)
                     }
                 } message: { host in
-                    Text("\(host.name) presented a different identity than the one Screener remembered, so your "
-                         + "password wasn't sent. This is expected if the Mac was reinstalled or replaced — but it "
-                         + "can also mean someone on this network is impersonating it. Trust the new identity only "
-                         + "if you know why it changed.\n\nNew identity: \(Self.fingerprint(model.identityChange))")
+                    Text("Ключ компьютера \(host.name) отличается от сохранённого. Пароль не отправлен. "
+                         + "Это возможно после переустановки системы или замены Mac. Однако "
+                         + "кто-то в сети мог выдать себя за ваш Mac. Доверяйте новому ключу, только "
+                         + "если знаете причину изменения.\n\nНовый ключ — \(Self.fingerprint(model.identityChange))")
                 }
         }
         // A connected session (from a card, ConnectSheet, or the DEBUG
@@ -198,16 +198,16 @@ struct HostListView: View {
                 VStack(alignment: .leading, spacing: 24) {
                     statusBanner
                     if !saved.isEmpty {
-                        section("Saved") {
+                        section("Сохранённые") {
                             ForEach(saved) { host in savedCard(host) }
                         }
                     }
-                    section("On This Network") {
+                    section("В этой сети") {
                         ForEach(discovered) { d in discoveredCard(d) }
                     } empty: {
                         if discovered.isEmpty {
-                            Text(browser.hosts.isEmpty ? "Looking for Macs with Screen Sharing on…"
-                                                       : "No other Macs found.")
+                            Text(browser.hosts.isEmpty ? "Поиск Mac с включённым общим экраном…"
+                                                       : "Других Mac не найдено.")
                                 .font(.callout).foregroundStyle(.secondary)
                         }
                     }
@@ -247,8 +247,8 @@ struct HostListView: View {
         let thumbnail = thumbnails.image(for: host.id)
         return Button { open(host) } label: {
             HostCard(name: host.name, address: host.displayAddress,
-                     detail: host.lastConnected.map { "Last connected \($0.formatted(.relative(presentation: .named)))" }
-                        ?? "Never connected",
+                     detail: host.lastConnected.map { "Последнее подключение — \($0.formatted(.relative(presentation: .named)))" }
+                        ?? "Подключений ещё не было",
                      symbol: MacModelSymbol.symbol(for: host.macModel),
                      family: MacModelSymbol.family(for: host.macModel),
                      reachability: reachability, thumbnail: thumbnail, stage: connectingStage(for: host))
@@ -259,23 +259,23 @@ struct HostListView: View {
         .buttonStyle(.plain)
         .disabled(connector.isBusy)
         .contextMenu {
-            Button { open(host) } label: { Label("Connect", systemImage: "play.display") }
-            Button { sheet = .edit(host) } label: { Label("Edit", systemImage: "pencil") }
-            Button { duplicate(host) } label: { Label("Duplicate", systemImage: "plus.square.on.square") }
+            Button { open(host) } label: { Label("Подключиться", systemImage: "play.display") }
+            Button { sheet = .edit(host) } label: { Label("Изменить", systemImage: "pencil") }
+            Button { duplicate(host) } label: { Label("Дублировать", systemImage: "plus.square.on.square") }
             if thumbnail != nil {
                 Button { thumbnails.remove(host.id) } label: {
-                    Label("Clear Thumbnail", systemImage: "photo.badge.minus")
+                    Label("Удалить миниатюру", systemImage: "photo.badge.minus")
                 }
             }
             Divider()
-            Button(role: .destructive) { pendingDelete = host } label: { Label("Delete", systemImage: "trash") }
+            Button(role: .destructive) { pendingDelete = host } label: { Label("Удалить", systemImage: "trash") }
         }
     }
 
     private func discoveredCard(_ d: DiscoveredHost) -> some View {
         Button { sheet = .discovered(d) } label: {
             HostCard(name: d.name, address: connector.resolvedIPv4[d.name] ?? "Bonjour",
-                     detail: "On this network", reachability: .online)
+                     detail: "В этой сети", reachability: .online)
         }
         .buttonStyle(.plain)
         .disabled(connector.isBusy)
@@ -293,20 +293,20 @@ struct HostListView: View {
         if let pending = resumer.pending {
             HStack(spacing: 12) {
                 ProgressView()
-                Text("Connecting to \(pending.name)…")
+                Text("Подключение к \(pending.name)…")
                 Spacer()
-                Button("Cancel") { resumer.cancel() }
+                Button("Отменить") { resumer.cancel() }
             }
             .padding()
             .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 12))
         } else if connector.isResolving || (model.state == .connecting && !model.isSessionActive) {
             HStack(spacing: 12) {
                 ProgressView()
-                Text(connector.isResolving ? "Looking up the Mac…" : model.stage.title)
+                Text(connector.isResolving ? "Поиск Mac…" : model.stage.title)
                     .contentTransition(.opacity)
                     .animation(.easeInOut(duration: 0.2), value: model.stage)
                 Spacer()
-                Button("Cancel") { Task { await connector.cancel() } }
+                Button("Отменить") { Task { await connector.cancel() } }
             }
             .padding()
             .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 12))
@@ -315,7 +315,7 @@ struct HostListView: View {
                 Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
                 Text(message)
                 Spacer()
-                Button("Dismiss") {
+                Button("Закрыть") {
                     connector.error = nil
                     if case .failed = model.state { Task { await model.disconnect() } }
                 }
@@ -455,7 +455,7 @@ struct HostListView: View {
             thumbnails.remove(id)
         } catch {
             Log.hosts.error("delete host failed: \(error)")
-            connector.error = "Couldn't delete \(host.name)."
+            connector.error = "Не удалось удалить \(host.name)."
         }
     }
 

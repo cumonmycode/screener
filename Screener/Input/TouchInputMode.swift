@@ -74,8 +74,8 @@ enum TouchInputMode: String, CaseIterable, Sendable {
 
     var title: String {
         switch self {
-        case .trackpad: "Trackpad"
-        case .direct: "Touch"
+        case .trackpad: "Трекпад"
+        case .direct: "Касание"
         }
     }
 }
@@ -223,6 +223,8 @@ final class TouchInterpreter {
         var last: CGPoint
     }
 
+    /// In direct mode, a hold still arms a drag and Pencil always draws.
+    var swipeToScroll = false
     var mode: TouchInputMode = .default {
         didSet { if mode != oldValue { cancel() } }
     }
@@ -347,8 +349,14 @@ final class TouchInterpreter {
                 perform(.moveBy(delta))
             } else {
                 perform(.moveTo(f.start))
-                startDrag()
-                perform(.moveTo(f.last))
+                if swipeToScroll && !pencil {
+                    phase = .scrolling
+                    scrollSamples = []
+                    emitScroll(delta, at: t)
+                } else {
+                    startDrag()
+                    perform(.moveTo(f.last))
+                }
             }
             lastCentroid = f.last
         case .moving, .dragging:
@@ -387,7 +395,6 @@ final class TouchInterpreter {
                 lastCentroid = c
             }
         case .scrolling:
-            guard fingers.count == 2 else { return }
             let c = centroid()
             emitScroll(sub(c, lastCentroid), at: t)
             lastCentroid = c

@@ -114,9 +114,9 @@ enum BonjourResolver {
 
         var errorDescription: String? {
             switch self {
-            case .unreachable(let n): return "Couldn't reach \(n) on this network."
+            case .unreachable(let n): return "Устройство \(n) недоступно в этой сети."
             case .noIPv4(let n):
-                return "\(n) has no IPv4 address on this network. High Performance screen sharing needs IPv4."
+                return "У \(n) нет адреса IPv4 в этой сети. Он нужен для режима высокой производительности."
             }
         }
     }

@@ -92,13 +92,17 @@ final class ControlMenuModel {
     // MARK: shortcuts
 
     func perform(_ action: ShortcutAction) {
-        specialKeyUp()
         if action == .appSwitcher {
+            specialKeyUp()
             appSwitcherTap()
             return
         }
+        sendChord(action.chord)
+    }
+
+    func sendChord(_ chord: KeyChord) {
+        specialKeyUp()
         endAppSwitcher()
-        let chord = action.chord
         for m in chord.modifiers { sink?.holdModifier(m) }
         sink?.sendKey(down: true, keysym: chord.key)
         sink?.sendKey(down: false, keysym: chord.key)

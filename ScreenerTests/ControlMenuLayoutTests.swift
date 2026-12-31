@@ -12,7 +12,7 @@ final class ControlMenuLayoutTests: XCTestCase {
 
     func testSectionsAreGroupedKeyboardShortcutsViewClipboardSession() {
         XCTAssertEqual(L.Section.allCases.map(\.title),
-                       ["Keyboard", "Mac Shortcuts", "View", "Clipboard", "Session"])
+                       ["Клавиатура", "Команды Mac", "Вид", "Буфер обмена", "Сеанс"])
         XCTAssertEqual(L.tiles(.keyboard, switchMac: true), [.keyboard, .typePassword])
         XCTAssertEqual(L.tiles(.view, switchMac: true),
                        [.display, .touchMode, .findCursor])

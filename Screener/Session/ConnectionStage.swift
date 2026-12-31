@@ -53,11 +53,11 @@ enum ConnectionStage: Int, Sendable, Comparable, CaseIterable {
 
     var title: String {
         switch self {
-        case .idle: "Connecting…"
-        case .signingIn: "Signing in…"
-        case .securing: "Securing…"
-        case .startingVideo: "Starting video…"
-        case .live: "Connected"
+        case .idle: "Подключение…"
+        case .signingIn: "Вход…"
+        case .securing: "Защита соединения…"
+        case .startingVideo: "Запуск видео…"
+        case .live: "Подключено"
         }
     }
 }

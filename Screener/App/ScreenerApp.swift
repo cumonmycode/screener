@@ -8,6 +8,11 @@ struct ScreenerApp: App {
     let hosts: ModelContainer
 
     init() {
+        // Registered defaults leave saved per-Mac and user choices intact.
+        UserDefaults.standard.register(defaults: [
+            TouchInputMode.defaultsKey: TouchInputMode.direct.rawValue,
+            ScreenerSettings.swipeToScrollKey: true
+        ])
         Log.app.info("Screener launched")
         // A session that never ended (crash / killed while suspended) may have
         // left a saved Mac's session settings in place of the defaults.

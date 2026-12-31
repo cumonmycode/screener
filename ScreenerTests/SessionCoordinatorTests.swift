@@ -124,7 +124,7 @@ final class SessionCoordinatorTests: XCTestCase {
         try await waitUntil("a handshaking") { rec.authCalls == 1 }
 
         await b.connect(host: "192.0.2.20", port: 5900, username: "u", password: "p")
-        XCTAssertEqual(b.state, .failed("Already connected to 192.0.2.20. Disconnect that session first."))
+        XCTAssertEqual(b.state, .failed("Уже есть подключение к 192.0.2.20. Сначала завершите текущий сеанс."))
         XCTAssertNil(b.media)
         XCTAssertEqual(rec.channels.count, 2, "the refused session must not bind")
 
@@ -395,7 +395,7 @@ final class SessionCoordinatorTests: XCTestCase {
         let c = SessionCoordinator(seams: seams(rec))
         await c.connect(host: "::1", port: 5900, username: "u", password: "p")
         guard case .failed(let msg) = c.state else { return XCTFail("state \(c.state)") }
-        XCTAssertTrue(msg.hasPrefix("This Mac has no IPv4 address on this network"), msg)
+        XCTAssertTrue(msg.hasPrefix("У этого Mac нет адреса IPv4 в сети"), msg)
         XCTAssertTrue(rec.channels.isEmpty)
     }
 }

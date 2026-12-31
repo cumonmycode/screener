@@ -15,49 +15,49 @@ struct SessionOverridesSection: View {
 
     var body: some View {
         Section {
-            Picker("Display", selection: $overrides.displayMode) {
+            Picker("Экран", selection: $overrides.displayMode) {
                 Text(defaultLabel((DisplayMode(rawValue: displayModeRaw) ?? .default).title))
                     .tag(DisplayMode?.none)
                 ForEach(DisplayMode.allCases) { Text($0.title).tag(DisplayMode?.some($0)) }
             }
-            Picker("Touch Mode", selection: $overrides.touchMode) {
+            Picker("Режим касаний", selection: $overrides.touchMode) {
                 Text(defaultLabel((TouchInputMode(rawValue: touchModeRaw) ?? .default).title))
                     .tag(TouchInputMode?.none)
                 ForEach(TouchInputMode.allCases, id: \.self) { Text($0.title).tag(TouchInputMode?.some($0)) }
             }
-            Picker("Audio", selection: $overrides.audioMuted) {
+            Picker("Звук", selection: $overrides.audioMuted) {
                 Text(defaultLabel(Self.audioTitle(muted: audioMuted))).tag(Bool?.none)
                 Text(Self.audioTitle(muted: false)).tag(Bool?.some(false))
                 Text(Self.audioTitle(muted: true)).tag(Bool?.some(true))
             }
-            Picker("Clipboard", selection: $overrides.clipboardMode) {
+            Picker("Буфер обмена", selection: $overrides.clipboardMode) {
                 Text(defaultLabel(Self.clipboardTitle(ClipboardSyncMode(rawValue: clipboardModeRaw) ?? .default)))
                     .tag(ClipboardSyncMode?.none)
                 ForEach(ClipboardSyncMode.allCases, id: \.self) {
                     Text(Self.clipboardTitle($0)).tag(ClipboardSyncMode?.some($0))
                 }
             }
-            Picker("Smooth Playback", selection: $overrides.smoothPlayback) {
-                Text(defaultLabel(smoothPlayback ? "On" : "Off")).tag(Bool?.none)
-                Text("On").tag(Bool?.some(true))
-                Text("Off").tag(Bool?.some(false))
+            Picker("Плавное видео", selection: $overrides.smoothPlayback) {
+                Text(defaultLabel(smoothPlayback ? "Вкл." : "Выкл.")).tag(Bool?.none)
+                Text("Вкл.").tag(Bool?.some(true))
+                Text("Выкл.").tag(Bool?.some(false))
             }
         } header: {
-            Text("Session")
+            Text("Сеанс")
         } footer: {
-            Text("Default follows Settings. Changes you make from the control menu while connected to "
-                 + "\(macName) are saved here, for this Mac only.")
+            Text("По умолчанию действуют общие настройки. Изменения из меню управления при подключении к "
+                 + "\(macName) сохраняются только для этого компьютера.")
         }
     }
 
-    private func defaultLabel(_ value: String) -> String { "Default (\(value))" }
+    private func defaultLabel(_ value: String) -> String { "По умолчанию (\(value))" }
 
-    static func audioTitle(muted: Bool) -> String { muted ? "Muted" : "On" }
+    static func audioTitle(muted: Bool) -> String { muted ? "Выключен" : "Вкл." }
 
     static func clipboardTitle(_ mode: ClipboardSyncMode) -> String {
         switch mode {
-        case .automatic: "Automatic"
-        case .manual: "Manual"
+        case .automatic: "Автоматически"
+        case .manual: "Вручную"
         }
     }
 }

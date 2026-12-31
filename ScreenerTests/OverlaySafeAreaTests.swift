@@ -46,7 +46,7 @@ final class OverlaySafeAreaTests: XCTestCase {
         defer { window.isHidden = true }
         let probe = Probe()
         let toasts = ToastCenter(schedule: { _, _ in {} })
-        toasts.show("Resizing…")
+        toasts.show("Изменение размера…")
         window.rootViewController = UIHostingController(rootView: Session(probe: probe, toasts: toasts))
         window.makeKeyAndVisible()
         let deadline = Date().addingTimeInterval(3)

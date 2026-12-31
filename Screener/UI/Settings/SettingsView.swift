@@ -24,6 +24,11 @@ struct SettingsView: View {
     @AppStorage(PointerScaling.touchPointerSpeedKey) private var touchPointerSpeed = PointerScaling.defaultSpeed
     @AppStorage(ResumeOnLaunch.enabledKey) private var reconnectOnLaunch = ResumeOnLaunch.enabledDefault
     @AppStorage(ScreenerSettings.pipAutoStartKey) private var pipAutoStart = ScreenerSettings.pipAutoStartDefault
+    @AppStorage(ScreenerSettings.swipeToScrollKey) private var swipeToScroll = true
+    @AppStorage(ScreenerSettings.quickKeyboardKey) private var quickKeyboard = true
+    @AppStorage(ScreenerSettings.autoKeyboardKey) private var autoKeyboard = false
+    @AppStorage(ScreenerSettings.fitKeyboardKey) private var fitKeyboard = true
+    @AppStorage(ScreenerSettings.editKeysKey) private var editKeys = true
     @State private var showAcknowledgements = false
     @State private var showHelp = false
 
@@ -46,11 +51,11 @@ struct SettingsView: View {
             Slider(value: value, in: PointerScaling.speedRange) {
                 Text(title)
             } minimumValueLabel: {
-                Image(systemName: "tortoise").accessibilityLabel("Slower")
+                Image(systemName: "tortoise").accessibilityLabel("Медленнее")
             } maximumValueLabel: {
-                Image(systemName: "hare").accessibilityLabel("Faster")
+                Image(systemName: "hare").accessibilityLabel("Быстрее")
             }
-            .accessibilityValue(String(format: "%.2g times", value.wrappedValue))
+            .accessibilityValue(String(format: "В %.2g раза", value.wrappedValue))
         }
     }
 
@@ -58,84 +63,99 @@ struct SettingsView: View {
         NavigationStack {
             Form {
                 Section {
-                    Picker("Touch Mode", selection: $touchModeRaw) {
+                    Picker("Режим касаний", selection: $touchModeRaw) {
                         ForEach(TouchInputMode.allCases, id: \.self) { mode in
                             Text(mode.title).tag(mode.rawValue)
                         }
                     }
-                    speedSlider("Touch Pointer Speed", value: $touchPointerSpeed)
-                    speedSlider("Pointer Speed", value: $pointerSpeed)
+                    if touchModeRaw == TouchInputMode.direct.rawValue {
+                        Toggle("Прокрутка одним пальцем", isOn: $swipeToScroll)
+                    } else {
+                        speedSlider("Скорость в режиме трекпада", value: $touchPointerSpeed)
+                    }
+                    speedSlider("Скорость указателя", value: $pointerSpeed)
                     VStack(alignment: .leading, spacing: 6) {
-                        LabeledContent("Scroll Speed") {
+                        LabeledContent("Скорость прокрутки") {
                             Text(String(format: "%.1f×", scrollSpeed)).monospacedDigit()
                         }
                         Slider(value: $scrollSpeed, in: ScreenerSettings.scrollSpeedRange) {
-                            Text("Scroll Speed")
+                            Text("Скорость прокрутки")
                         } minimumValueLabel: {
-                            Image(systemName: "tortoise").accessibilityLabel("Slower")
+                            Image(systemName: "tortoise").accessibilityLabel("Медленнее")
                         } maximumValueLabel: {
-                            Image(systemName: "hare").accessibilityLabel("Faster")
+                            Image(systemName: "hare").accessibilityLabel("Быстрее")
                         }
-                        .accessibilityValue(String(format: "%.1f times", scrollSpeed))
+                        .accessibilityValue(String(format: "В %.1f раза", scrollSpeed))
                     }
-                    Picker("Scroll Direction", selection: $scrollDirectionRaw) {
+                    Picker("Направление прокрутки", selection: $scrollDirectionRaw) {
                         ForEach(ScrollDirection.allCases, id: \.self) { d in
                             Text(d.title).tag(d.rawValue)
                         }
                     }
-                    Toggle("Visual Feedback", isOn: $visualFeedback)
+                    Toggle("Показывать касания", isOn: $visualFeedback)
                 } header: {
-                    Text("Input")
+                    Text("Ввод")
                 } footer: {
-                    Text("Trackpad: drag to move the pointer, tap to click. Touch: the pointer goes where you touch. "
-                         + "Touch Pointer Speed is for finger moves in Trackpad mode; Pointer Speed is for a mouse "
-                         + "or trackpad when it's captured (full screen). Natural scrolling follows the iPad; "
-                         + "Reversed flips it. Visual Feedback shows where touches and clicks land.")
+                    Text("«Трекпад» перемещает указатель движением пальца. «Касание» ставит его прямо под палец. Mac получает события мыши и прокрутки. "
+                         + "Если включена прокрутка одним пальцем, для перетаскивания сначала удерживайте объект. "
+                         + "Скорость указателя относится к мыши и внешнему трекпаду в полноэкранном режиме. "
+                         + "Естественная прокрутка повторяет поведение iPad.")
                 }
 
                 Section {
-                    Picker("Display", selection: $displayModeRaw) {
+                    Toggle("Быстрый вызов клавиатуры", isOn: $quickKeyboard)
+                    Toggle("Открывать при подключении", isOn: $autoKeyboard)
+                    Toggle("Вписывать экран над клавиатурой", isOn: $fitKeyboard)
+                    Toggle("Команды редактирования", isOn: $editKeys)
+                } header: {
+                    Text("Экранная клавиатура")
+                } footer: {
+                    Text("Кнопка внизу экрана открывает клавиатуру. Смахните по ряду клавиш влево, чтобы увидеть все команды. Они используют буфер обмена Mac. Язык ввода меняется на клавиатуре iPad.")
+                }
+
+                Section {
+                    Picker("Экран", selection: $displayModeRaw) {
                         ForEach(DisplayMode.allCases) { mode in
                             Text(mode.title).tag(mode.rawValue)
                         }
                     }
-                    Toggle("Smooth Playback", isOn: $smoothPlayback)
+                    Toggle("Плавное видео", isOn: $smoothPlayback)
                 } header: {
-                    Text("Display")
+                    Text("Экран")
                 } footer: {
-                    Text(displayMode.detail + " Smooth Playback presents frames on the Mac's timeline: smoother "
-                         + "motion, a little more delay (from the next connection).")
+                    Text(displayMode.detail + " Плавное видео выравнивает интервалы между кадрами ценой небольшой задержки. Изменение "
+                         + "вступит в силу при следующем подключении.")
                 }
 
                 Section {
-                    Toggle("Auto Clipboard", isOn: autoClipboard)
-                    Toggle("Mute Audio", isOn: $audioMuted)
-                    Toggle("Keep Screen Awake", isOn: $keepAwake)
-                    Toggle("Reconnect to Last Mac on Launch", isOn: $reconnectOnLaunch)
-                    Toggle("Picture in Picture When Leaving the App", isOn: $pipAutoStart)
+                    Toggle("Общий буфер обмена", isOn: autoClipboard)
+                    Toggle("Выключить звук", isOn: $audioMuted)
+                    Toggle("Не гасить экран", isOn: $keepAwake)
+                    Toggle("Открывать последний Mac при запуске", isOn: $reconnectOnLaunch)
+                    Toggle("Картинка в картинке при выходе", isOn: $pipAutoStart)
                 } header: {
-                    Text("Session")
+                    Text("Сеанс")
                 } footer: {
-                    Text("Auto Clipboard copies text between the iPad and the Mac as you copy it (iPadOS may ask "
-                         + "to allow pasting); items a password manager marks as concealed are never sent, and "
-                         + "text from the Mac stays on this iPad. Reconnect to Last Mac on Launch needs a saved "
-                         + "password. Picture in Picture keeps the Mac in a floating window when you switch apps; "
-                         + "when off, leaving the app ends the session and it reconnects when you return.")
+                    Text("Общий буфер обмена синхронизирует текст между iPad и Mac. iPadOS может запросить разрешение на вставку. "
+                         + "Скрытые данные из менеджера паролей не передаются. Текст с Mac остаётся на этом iPad. "
+                         + "Для автоматического подключения сохраните пароль. "
+                         + "«Картинка в картинке» сохраняет изображение Mac в плавающем окне при смене приложения. "
+                         + "Если функция выключена, сеанс завершится и возобновится при возврате.")
                 }
 
                 Section {
-                    NavigationLink("Advanced") { AdvancedSettingsView() }
-                    Button("Help") { showHelp = true }
-                    Button("Acknowledgements") { showAcknowledgements = true }
+                    NavigationLink("Дополнительно") { AdvancedSettingsView() }
+                    Button("Справка") { showHelp = true }
+                    Button("Благодарности и лицензии") { showAcknowledgements = true }
                 } footer: {
-                    Text("These are the defaults. Each saved Mac can override them (Edit Mac → Session), and "
-                         + "changes made from the control menu during a session are remembered for that Mac.")
+                    Text("Эти настройки можно изменить для каждого Mac в разделе «Изменить Mac → Сеанс». "
+                         + "Изменения из меню управления сохраняются для текущего Mac.")
                 }
             }
-            .navigationTitle("Settings")
+            .navigationTitle("Настройки")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) { Button("Готово") { dismiss() } }
             }
             .sheet(isPresented: $showAcknowledgements) { AcknowledgementsView() }
             .sheet(isPresented: $showHelp) { HelpView() }
@@ -152,36 +172,36 @@ struct AdvancedSettingsView: View {
     var body: some View {
         Form {
             Section {
-                Picker("Tap to Click Delay", selection: $tapDelayRaw) {
+                Picker("Задержка щелчка", selection: $tapDelayRaw) {
                     ForEach(TapClickDelay.allCases, id: \.self) { d in
                         Text(d.title).tag(d.rawValue)
                     }
                 }
-                Picker("Touch-and-Hold Drag Delay", selection: $holdDelayRaw) {
+                Picker("Задержка перетаскивания", selection: $holdDelayRaw) {
                     ForEach(HoldDragDelay.allCases, id: \.self) { d in
                         Text(d.title).tag(d.rawValue)
                     }
                 }
             } header: {
-                Text("Gestures")
+                Text("Жесты")
             } footer: {
-                Text("Tap to Click Delay is how long a tap waits for a double tap or tap-and-drag before it "
-                     + "clicks: Fast clicks sooner, Relaxed gives more time. Touch-and-Hold Drag Delay is how long "
-                     + "one, two or three fingers rest before the blue, red or green ring arms a left, right or "
-                     + "middle drag (Short 0.3 s, Normal 0.45 s, Long 0.6 s).")
+                Text("Задержка щелчка даёт время распознать двойное касание или перетаскивание. "
+                     + "Задержка перетаскивания определяет, как долго удерживать один, два или три пальца "
+                     + "до появления синего, красного или зелёного кольца для левой, правой или средней кнопки. "
+                     + "Короткая — 0,3 с, обычная — 0,45 с, долгая — 0,6 с.")
             }
 
             Section {
-                Toggle("Keyboard Tester", isOn: $keyboardTester)
+                Toggle("Проверка клавиатуры", isOn: $keyboardTester)
                 ShareLogButton()
             } header: {
-                Text("Diagnostics")
+                Text("Диагностика")
             } footer: {
-                Text("Keyboard Tester lists the last hardware key events on screen during a session. Share Log "
-                     + "sends a copy of Screener's log, with addresses and names masked, for troubleshooting.")
+                Text("Проверка клавиатуры показывает последние нажатия физических клавиш во время сеанса. "
+                     + "В журнале для диагностики имена и адреса скрыты.")
             }
         }
-        .navigationTitle("Advanced")
+        .navigationTitle("Дополнительно")
         .navigationBarTitleDisplayMode(.inline)
     }
 }

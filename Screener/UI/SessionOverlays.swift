@@ -105,7 +105,7 @@ struct SessionStatusOverlay: View {
         HStack(spacing: 12) {
             ProgressView().tint(.white)
             VStack(alignment: .leading, spacing: 2) {
-                Text("Reconnecting…").font(.headline)
+                Text("Повторное подключение…").font(.headline)
                 if model.stage != .idle, model.stage != .live {
                     Text(model.stage.title).font(.caption).foregroundStyle(.white.opacity(0.75))
                         .contentTransition(.opacity)
@@ -159,7 +159,7 @@ struct ReducedPerformanceBadge: View {
             .foregroundStyle(.white)
             .padding(.horizontal, 12).padding(.vertical, 7)
             .glassEffect(.regular, in: .capsule)
-            .accessibilityLabel("Reduced performance. High Performance video isn't available; "
-                                + "the picture comes over a slower path.")
+            .accessibilityLabel("Режим высокой производительности недоступен. "
+                                + "Изображение передаётся в более медленном режиме.")
     }
 }
